@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Candidatos Activos</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        table th {
+            background-color: #007bff;
+            color: white;
+            text-align: center;
+        }
+        table td {
+            text-align: center;
+        }
+        .btn {
+            padding: 5px 10px;
+            margin: 2px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .btn-ver { background-color: #28a745; color: white; }
+        .btn-editar { background-color: #ffc107; color: black; }
+        .btn-eliminar { background-color: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <h1>Candidatos Activos</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Puesto</th>
+                <th>Correo</th>
+                <th>Teléfono</th>
+                <th>CV</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (candidatos.length > 0) { %>
+                <% candidatos.forEach(c => { %>
+                    <tr>
+                        <td><%= c.id %></td>
+                        <td><%= c.nombre %></td>
+                        <td><%= c.puesto %></td>
+                        <td><%= c.correo %></td>
+                        <td><%= c.telefono %></td>
+                        <td>
+                            <% if (c.archivo_cv) { %>
+                                <a href="/uploads/<%= c.archivo_cv %>" target="_blank" class="btn btn-ver">Ver CV</a>
+                            <% } else { %>
+                                Sin CV
+                            <% } %>
+                        </td>
+                        <td>
+                            <a href="/candidatos/editar/<%= c.id %>" class="btn btn-editar">Editar</a>
+                            <form action="/candidatos/eliminar/<%= c.id %>" method="POST" style="display:inline;">
+                                <button type="submit" class="btn btn-eliminar" onclick="return confirm('¿Eliminar candidato?')">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                <% }) %>
+            <% } else { %>
+                <tr>
+                    <td colspan="7">No hay candidatos activos.</td>
+                </tr>
+            <% } %>
+        </tbody>
+    </table>
+</body>
+</html>

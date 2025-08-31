@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Candidato - Sistema RH</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f4f6f9 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .form-container {
+            padding: 2.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .required {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border: 1px solid transparent;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+
+        .info-section {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-section h3 {
+            color: #1e293b;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .info-value {
+            color: #1e293b;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .form-container {
+                padding: 1.5rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✏️ Editar Candidato</h1>
+            <p>Actualizar información del candidato</p>
+        </div>
+
+        <div class="form-container">
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-error">
+                    <strong>❌ Error:</strong> <%= error %>
+                </div>
+            <% } %>
+
+            <!-- Información actual del candidato -->
+            <div class="info-section">
+                <h3>📋 Información Actual</h3>
+                <div class="info-item">
+                    <span class="info-label">ID:</span>
+                    <span class="info-value">#<%= candidato.id %></span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Fecha de Registro:</span>
+                    <span class="info-value">
+                        <%= candidato.fecha_registro ? new Date(candidato.fecha_registro).toLocaleDateString('es-ES') : 'No disponible' %>
+                    </span>
+                </div>
+            </div>
+
+            <form action="/candidatos/<%= candidato.id %>/editar" method="POST" id="editarCandidatoForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombre">Nombre Completo <span class="required">*</span></label>
+                        <input type="text" id="nombre" name="nombre" required 
+                               value="<%= candidato.nombre || '' %>"
+                               placeholder="Ej: Juan Pérez García">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="correo">Correo Electrónico <span class="required">*</span></label>
+                        <input type="email" id="correo" name="correo" required 
+                               value="<%= candidato.correo || '' %>"
+                               placeholder="ejemplo@correo.com">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="telefono">Teléfono <span class="required">*</span></label>
+                        <input type="tel" id="telefono" name="telefono" required 
+                               value="<%= candidato.telefono || '' %>"
+                               placeholder="55-1234-5678">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tipo_contrato">Tipo de Contrato <span class="required">*</span></label>
+                        <select id="tipo_contrato" name="tipo_contrato" required>
+                            <option value="">Seleccionar tipo...</option>
+                            <option value="tiempo_completo" <%= candidato.tipo_contrato === 'tiempo_completo' ? 'selected' : '' %>>
+                                Tiempo Completo
+                            </option>
+                            <option value="medio_tiempo" <%= candidato.tipo_contrato === 'medio_tiempo' ? 'selected' : '' %>>
+                                Medio Tiempo
+                            </option>
+                            <option value="por_proyecto" <%= candidato.tipo_contrato === 'por_proyecto' ? 'selected' : '' %>>
+                                Por Proyecto
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="direccion">Dirección</label>
+                    <textarea id="direccion" name="direccion" 
+                              placeholder="Dirección completa (opcional)"><%= candidato.direccion || '' %></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <a href="/dashboard" class="btn btn-secondary">⬅️ Cancelar</a>
+                    <button type="button" class="btn btn-danger" onclick="confirmarEliminacion()">
+                        🗑️ Eliminar Candidato
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        ✅ Guardar Cambios
+                    </button>
+                </div>
+            </form>
+
+            <!-- Formulario oculto para eliminar -->
+            <form id="formEliminar" action="/candidatos/<%= candidato.id %>" method="POST" style="display: none;">
+                <input type="hidden" name="_method" value="DELETE">
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Función para confirmar eliminación
+        function confirmarEliminacion() {
+            const nombreCandidato = document.getElementById('nombre').value || 'este candidato';
+            
+            const confirmacion = confirm(
+                `⚠️ ¿Estás seguro de que deseas eliminar a "${nombreCandidato}"?\n\n` +
+                `Esta acción:\n` +
+                `• Eliminará permanentemente el candidato\n` +
+                `• Eliminará todas sus entrevistas asociadas\n` +
+                `• NO se puede deshacer\n\n` +
+                `Escribe "ELIMINAR" para confirmar:`
+            );
+            
+            if (confirmacion) {
+                const confirmacionTexto = prompt('Escribe "ELIMINAR" para confirmar la eliminación:');
+                
+                if (confirmacionTexto === 'ELIMINAR') {
+                    document.getElementById('formEliminar').submit();
+                } else {
+                    alert('❌ Eliminación cancelada. El texto no coincide.');
+                }
+            }
+        }
+
+        // Validación del formulario de edición
+        document.getElementById('editarCandidatoForm').addEventListener('submit', function(e) {
+            const submitBtn = document.getElementById('submitBtn');
+            const nombre = document.getElementById('nombre').value.trim();
+            const correo = document.getElementById('correo').value.trim();
+            const telefono = document.getElementById('telefono').value.trim();
+            const tipoContrato = document.getElementById('tipo_contrato').value;
+
+            // Validaciones básicas
+            if (!nombre || !correo || !telefono || !tipoContrato) {
+                e.preventDefault();
+                alert('❌ Por favor complete todos los campos obligatorios.');
+                return false;
+            }
+
+            // Validar formato de correo
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(correo)) {
+                e.preventDefault();
+                alert('❌ Por favor ingrese un correo electrónico válido.');
+                return false;
+            }
+
+            // Confirmar cambios
+            if (!confirm('¿Está seguro de que desea guardar los cambios?')) {
+                e.preventDefault();
+                return false;
+            }
+
+            // Deshabilitar botón para evitar doble envío
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Guardando...';
+            
+            // Re-habilitar después de 5 segundos en caso de error
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✅ Guardar Cambios';
+            }, 5000);
+        });
+
+        // Auto-format teléfono
+        document.getElementById('telefono').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 10) {
+                value = value.substring(0, 10);
+                value = value.replace(/(\d{2})(\d{4})(\d{4})/, '$1-$2-$3');
+            }
+            e.target.value = value;
+        });
+
+        // Capitalizar nombre automáticamente
+        document.getElementById('nombre').addEventListener('input', function(e) {
+            const words = e.target.value.split(' ');
+            const capitalizedWords = words.map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+            );
+            e.target.value = capitalizedWords.join(' ');
+        });
+
+        // Detectar cambios en el formulario
+        let formModificado = false;
+        const campos = ['nombre', 'correo', 'telefono', 'tipo_contrato', 'direccion'];
+        
+        campos.forEach(campo => {
+            const elemento = document.getElementById(campo);
+            if (elemento) {
+                elemento.addEventListener('input', function() {
+                    formModificado = true;
+                });
+            }
+        });
+
+        // Advertir antes de salir si hay cambios sin guardar
+        window.addEventListener('beforeunload', function(e) {
+            if (formModificado) {
+                e.preventDefault();
+                e.returnValue = '¿Está seguro de que desea salir? Los cambios no guardados se perderán.';
+                return e.returnValue;
+            }
+        });
+
+        // Marcar como guardado cuando se envía el formulario
+        document.getElementById('editarCandidatoForm').addEventListener('submit', function() {
+            formModificado = false;
+        });
+
+        // Animación de entrada
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.container');
+            container.style.opacity = '0';
+            container.style.transform = 'translateY(30px)';
+            
+            setTimeout(() => {
+                container.style.transition = 'all 0.6s ease';
+                container.style.opacity = '1';
+                container.style.transform = 'translateY(0)';
+            }, 100);
+
+            // Focus automático en el primer campo
+            document.getElementById('nombre').focus();
+        });
+
+        // Funcionalidad adicional: Validación en tiempo real
+        function validarCampo(campo, valor) {
+            const elemento = document.getElementById(campo);
+            
+            switch(campo) {
+                case 'correo':
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (valor && !emailRegex.test(valor)) {
+                        elemento.style.borderColor = '#ef4444';
+                        return false;
+                    }
+                    break;
+                    
+                case 'telefono':
+                    if (valor && valor.replace(/\D/g, '').length < 10) {
+                        elemento.style.borderColor = '#ef4444';
+                        return false;
+                    }
+                    break;
+                    
+                case 'nombre':
+                    if (valor && valor.length < 2) {
+                        elemento.style.borderColor = '#ef4444';
+                        return false;
+                    }
+                    break;
+            }
+            
+            elemento.style.borderColor = '#10b981';
+            return true;
+        }
+
+        // Aplicar validación en tiempo real
+        campos.forEach(campo => {
+            const elemento = document.getElementById(campo);
+            if (elemento) {
+                elemento.addEventListener('blur', function() {
+                    validarCampo(campo, this.value);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registro Tiempo Completo</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f1f1f1;
+      padding: 40px;
+    }
+
+    form {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: auto;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #333;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+
+    button {
+      background-color: #667eea;
+      color: white;
+      border: none;
+      padding: 15px;
+      font-size: 1em;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    button:hover {
+      background-color: #556cd6;
+    }
+  </style>
+</head>
+<body>
+
+  <form id="form-tiempo-completo" enctype="multipart/form-data">
+    <h2>Registro de Candidato - Tiempo Completo</h2>
+
+    <input type="text" name="nombre" placeholder="Nombre completo" required />
+    <input type="email" name="email" placeholder="Correo electrónico" required />
+    <input type="tel" name="telefono" placeholder="Teléfono" />
+    <input type="text" name="direccion" placeholder="Dirección" />
+    <input type="date" name="fecha_nacimiento" />
+    <textarea name="experiencia" placeholder="Experiencia profesional"></textarea>
+    <textarea name="educacion" placeholder="Educación"></textarea>
+    <textarea name="habilidades" placeholder="Habilidades"></textarea>
+    <input type="file" name="cv_archivo" accept=".pdf,.doc,.docx" />
+    
+    <button type="submit">📤 Enviar Solicitud</button>
+  </form>
+
+  <script>
+    document.getElementById('form-tiempo-completo').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const formData = new FormData(this);
+
+      try {
+        const res = await fetch('http://localhost:3000/api/candidatos/registro', {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await res.json();
+        if (res.ok) {
+          alert('✅ Tu solicitud fue enviada con éxito');
+          this.reset();
+        } else {
+          alert('❌ Error: ' + (result.error || 'No se pudo registrar'));
+        }
+      } catch (error) {
+        alert('❌ Error al conectar con el servidor');
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
+ 

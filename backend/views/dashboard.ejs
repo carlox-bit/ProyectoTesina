@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+  <title>Panel de Administración</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f4f6f9 0%, #e2e8f0 100%);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      color: white;
+      padding: 1.5rem 2rem;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .user-info {
+      position: absolute;
+      top: 50%;
+      right: 2rem;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-name {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .logout {
+      color: white;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    .logout:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.05);
+    }
+
+    .navigation {
+      background: white;
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 2rem;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-button {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .nav-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      color: white;
+      text-decoration: none;
+    }
+
+    .nav-button.active {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      padding: 0 2.5rem 2.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .card .icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+      color: #1e293b;
+      font-weight: 600;
+    }
+
+    .card .number {
+      font-size: 2.5rem;
+      color: #3b82f6;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .card-description {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-top: 0.5rem;
+    }
+
+    .card.export {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+    }
+
+    .card.export h2,
+    .card.export .number,
+    .card.export .card-description {
+      color: white;
+    }
+
+    .card.warning {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+    }
+
+    .card.warning h2,
+    .card.warning .number,
+    .card.warning .card-description {
+      color: white;
+    }
+
+    .quick-actions {
+      max-width: 1200px;
+      margin: 0 auto 2rem;
+      padding: 0 2.5rem;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .action-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: #374151;
+      border: 2px solid transparent;
+    }
+
+    .action-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      border-color: #3b82f6;
+      text-decoration: none;
+      color: #374151;
+    }
+
+    .action-card .icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .action-card h3 {
+      font-size: 1rem;
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .stats-summary {
+      max-width: 1200px;
+      margin: 0 auto 2rem;
+      padding: 0 2.5rem;
+    }
+
+    .summary-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .summary-card h3 {
+      color: #1e293b;
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 1rem;
+      background: #f8fafc;
+      border-radius: 6px;
+    }
+
+    .stat-item .value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #3b82f6;
+      display: block;
+    }
+
+    .stat-item .label {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 0.25rem;
+    }
+
+    .vista {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2.5rem 2.5rem;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin-bottom: 2rem;
+    }
+
+    .vista h2 {
+      color: #1e293b;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      padding: 1.5rem 0 0;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 1rem;
+    }
+
+    .filtros-estatus {
+      margin-bottom: 1.5rem;
+      text-align: center;
+      padding: 1rem;
+      background: #f8fafc;
+      border-radius: 8px;
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .filtros-estatus .btn {
+      min-width: 100px;
+      opacity: 0.7;
+      transition: all 0.3s ease;
+    }
+
+    .filtros-estatus .btn.active,
+    .filtros-estatus .btn:hover {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+
+    .filtros-avanzados {
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .filtros-avanzados h4 {
+      margin-top: 0;
+      color: #374151;
+      margin-bottom: 1rem;
+    }
+
+    .filtros-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .filtros-grid input,
+    .filtros-grid select {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+    }
+
+    .filtros-grid label {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-size: 0.9rem;
+      color: #4b5563;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .controls input,
+    .controls select {
+      padding: 0.5rem;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    .controls input[type="text"] {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .styled-table thead tr {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      color: white;
+      text-align: left;
+    }
+
+    .styled-table th,
+    .styled-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .styled-table tbody tr {
+      transition: all 0.3s ease;
+    }
+
+    .styled-table tbody tr:hover {
+      background-color: #f8fafc;
+      transform: scale(1.01);
+    }
+
+    .styled-table tbody tr:nth-of-type(even) {
+      background-color: #f9fafb;
+    }
+
+    .status-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .status-activo { background: #dcfce7; color: #166534; }
+    .status-pendiente { background: #fef3c7; color: #92400e; }
+    .status-completada { background: #dcfce7; color: #166534; }
+    .status-cancelada { background: #fee2e2; color: #dc2626; }
+    .status-reprogramada { background: #dbeafe; color: #1e40af; }
+    .status-realizada { background: #dbeafe; color: #1e40af; }
+    .status-aprobado { background: #dcfce7; color: #166534; }
+    .status-rechazado { background: #fee2e2; color: #dc2626; }
+
+    .estado {
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+
+    .estado.pendiente { background: #dbeafe; color: #1e40af; }
+    .estado.completada { background: #dcfce7; color: #166534; }
+    .estado.cancelada { background: #fee2e2; color: #dc2626; }
+    .estado.reprogramada { background: #dbeafe; color: #1e40af; }
+    .estado.realizada { background: #dbeafe; color: #1e40af; }
+    .estado.aprobado { background: #dcfce7; color: #166534; }
+    .estado.rechazado { background: #fee2e2; color: #dc2626; }
+
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      font-size: 1.1rem;
+      color: #64748b;
+    }
+
+    .error-message {
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+      text-align: center;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.4rem 0.8rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .btn-edit { background: #3b82f6; color: white; }
+    .btn-edit:hover { background: #2563eb; color: white; text-decoration: none; }
+    .btn-delete { background: #ef4444; color: white; }
+    .btn-delete:hover { background: #dc2626; }
+    .btn-success { background: #10b981; color: white; }
+    .btn-success:hover { background: #059669; }
+    .btn-warning { background: #f59e0b; color: white; }
+    .btn-warning:hover { background: #d97706; }
+    .btn-info { background: #06b6d4; color: white; }
+    .btn-info:hover { background: #0891b2; color: white; text-decoration: none; }
+    .btn-primary { background: #3b82f6; color: white; }
+    .btn-primary:hover { background: #2563eb; }
+
+    .notificacion {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 1000;
+      font-weight: 500;
+      color: white;
+      max-width: 300px;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .notificacion.success { background: #10b981; }
+    .notificacion.error { background: #ef4444; }
+    .notificacion.info { background: #3b82f6; }
+    .notificacion.warning { background: #f59e0b; }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-reprogramar {
+      max-width: 600px;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .estado-selector {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .estado-selector select {
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .estado-selector select:hover {
+      border-color: #3b82f6;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .estado-selector select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .contacto-info div {
+      font-size: 0.8rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .cv-link {
+      cursor: pointer;
+      color: #3b82f6;
+      text-decoration: underline;
+    }
+
+    .cv-link:hover {
+      color: #1d4ed8;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    @keyframes fadeOut {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(0.95); }
+    }
+
+    .fade-out {
+      animation: fadeOut 0.3s ease forwards;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 1rem;
+        text-align: left;
+      }
+
+      header h1 {
+        font-size: 1.4rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .user-info {
+        position: static;
+        transform: none;
+        justify-content: flex-start;
+        margin-top: 0.5rem;
+      }
+
+      .dashboard {
+        grid-template-columns: 1fr;
+        padding: 0 1.5rem 1.5rem;
+        gap: 1rem;
+      }
+
+      .quick-actions,
+      .stats-summary,
+      .vista {
+        padding: 0 1.5rem;
+      }
+
+      .card {
+        padding: 1.5rem;
+      }
+
+      .card .number {
+        font-size: 2rem;
+      }
+
+      .nav-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .nav-button {
+        width: 200px;
+      }
+
+      .styled-table {
+        font-size: 0.9rem;
+      }
+
+      .styled-table th,
+      .styled-table td {
+        padding: 0.5rem;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .filtros-estatus {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .filtros-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📊 Panel de Administración</h1>
+    <div class="user-info">
+      <span class="user-name">👤 <% if (typeof usuario !== 'undefined' && usuario) { %><%= usuario.nombre || 'Administrador' %><% } else { %>Administrador<% } %></span>
+      <a class="logout" href="/logout">Cerrar sesión</a>
+    </div>
+  </header>
+
+  <nav class="navigation">
+    <div class="nav-buttons">
+      <button class="nav-button active" onclick="mostrarVista('dashboard')">🏠 Dashboard</button>
+      <button class="nav-button" onclick="mostrarVista('vistaCandidatosActivos'); cargarCandidatos();">👥 Candidatos Activos</button>
+      <button class="nav-button" onclick="mostrarVista('vistaEntrevistasPendientes'); cargarEntrevistas();">📋 Entrevistas</button>
+      <a href="/reportes" class="nav-button">📊 Reportes</a>
+    </div>
+  </nav>
+
+  <!-- Acciones Rápidas -->
+  <section class="quick-actions" id="quick-actions">
+    <div class="actions-grid">
+      <a href="/candidatos/nuevo" class="action-card">
+        <span class="icon">➕</span>
+        <h3>Nuevo Candidato</h3>
+      </a>
+      <a href="/entrevistas/nueva" class="action-card">
+        <span class="icon">📅</span>
+        <h3>Programar Entrevista</h3>
+      </a>
+      <a href="/reportes/excel" class="action-card">
+        <span class="icon">📊</span>
+        <h3>Exportar Excel</h3>
+      </a>
+      <a href="/configuracion" class="action-card">
+        <span class="icon">⚙️</span>
+        <h3>Configuración</h3>
+      </a>
+    </div>
+  </section>
+
+  <!-- Dashboard Principal -->
+  <section class="dashboard" id="dashboard">
+    <div class="card" onclick="handleCardClick('candidatos')">
+      <span class="icon">👥</span>
+      <h2>Candidatos Activos</h2>
+      <span class="number" id="contadorCandidatos">-</span>
+      <div class="card-description">Candidatos activos</div>
+    </div>
+
+    <div class="card" onclick="handleCardClick('entrevistas')">
+      <span class="icon">📋</span>
+      <h2>Entrevistas Pendientes</h2>
+      <span class="number" id="contadorEntrevistas">-</span>
+      <div class="card-description">Revisar y programar</div>
+    </div>
+
+    <div class="card warning" onclick="mostrarEntrevistasHoy()">
+      <span class="icon">🔥</span>
+      <h2>Entrevistas Hoy</h2>
+      <span class="number" id="contadorHoy">-</span>
+      <div class="card-description">Programadas para hoy</div>
+    </div>
+
+    <a href="/reportes/excel" class="card export">
+      <span class="icon">📊</span>
+      <h2>Exportar Datos</h2>
+      <span class="number">📥</span>
+      <div class="card-description">Descargar reportes</div>
+    </a>
+  </section>
+
+  <!-- Resumen de Estadísticas -->
+  <section class="stats-summary" id="stats-summary">
+    <div class="summary-card">
+      <h3>📈 Resumen del Sistema</h3>
+      <div class="summary-stats">
+        <div class="stat-item">
+          <span class="value" id="totalUsuarios">-</span>
+          <div class="label">Total Usuarios</div>
+        </div>
+        <div class="stat-item">
+          <span class="value" id="entrevistasCompletadas">-</span>
+          <div class="label">Entrevistas Completadas</div>
+        </div>
+        <div class="stat-item">
+          <span class="value" id="candidatosAprobados">-</span>
+          <div class="label">Candidatos Aprobados</div>
+        </div>
+        <div class="stat-item">
+          <span class="value" id="tiempoCompleto">-</span>
+          <div class="label">Tiempo Completo</div>
+        </div>
+        <div class="stat-item">
+          <span class="value" id="medioTiempo">-</span>
+          <div class="label">Medio Tiempo</div>
+        </div>
+        <div class="stat-item">
+          <span class="value" id="porProyecto">-</span>
+          <div class="label">Por Proyecto</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vista de Candidatos Activos -->
+  <div class="vista" id="vistaCandidatosActivos" style="display:none;">
+    <h2>👥 Candidatos Activos</h2>
+    <div id="loadingCandidatos" class="loading" style="display:none;">Cargando candidatos...</div>
+    <div id="errorCandidatos" class="error-message" style="display:none;"></div>
+    <table id="tablaCandidatos" class="styled-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Puesto</th>
+          <th>Correo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Vista de Entrevistas Pendientes -->
+  <div class="vista" id="vistaEntrevistasPendientes" style="display:none;">
+    <h2>📋 Gestión de Entrevistas</h2>
+    
+    <!-- Filtros de estatus -->
+    <div class="filtros-estatus">
+      <button class="btn btn-edit active" onclick="filtrarEntrevistas('todos')">📋 Todas</button>
+      <button class="btn btn-warning" onclick="filtrarEntrevistas('pendiente')">⏳ Pendientes</button>
+      <button class="btn btn-success" onclick="filtrarEntrevistas('completada')">✅ Completadas</button>
+      <button class="btn btn-delete" onclick="filtrarEntrevistas('cancelada')">❌ Canceladas</button>
+      <button class="btn btn-info" onclick="filtrarEntrevistas('reprogramada')">🔄 Reprogramadas</button>
+      <input type="text" id="busquedaEntrevistas" placeholder="🔍 Buscar candidato..." 
+             style="padding: 0.5rem; border-radius: 6px; border: 2px solid #e2e8f0; margin-left: 1rem; min-width: 200px;"
+             oninput="buscarEntrevistas(this.value)">
+    </div>
+
+    <!-- Filtros Avanzados -->
+    <div id="filtrosAvanzados" class="filtros-avanzados">
+      <h4>🔍 Filtros Avanzados</h4>
+      <div class="filtros-grid">
+        <div>
+          <label>Fecha desde:</label>
+          <input type="date" id="fechaDesde">
+        </div>
+        <div>
+          <label>Fecha hasta:</label>
+          <input type="date" id="fechaHasta">
+        </div>
+        <div>
+          <label>Tipo de contrato:</label>
+          <select id="tipoContratoFiltro">
+            <option value="todos">Todos</option>
+            <option value="tiempo_completo">Tiempo Completo</option>
+            <option value="medio_tiempo">Medio Tiempo</option>
+            <option value="por_proyecto">Por Proyecto</option>
+          </select>
+        </div>
+        <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+          <button onclick="aplicarFiltrosAvanzados()" class="btn btn-success" style="flex: 1;">🔍 Filtrar</button>
+          <button onclick="limpiarFiltrosAvanzados()" class="btn btn-warning">🔄 Limpiar</button>
+          <button onclick="exportarEntrevistasActuales()" class="btn btn-info">📊 Exportar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="loadingEntrevistas" class="loading" style="display:none;">Cargando entrevistas...</div>
+    <div id="errorEntrevistas" class="error-message" style="display:none;"></div>
+    
+    <div class="table-container">
+      <table id="tablaEntrevistas" class="styled-table">
+        <thead>
+          <tr>
+            <th>Candidato</th>
+            <th>Contacto</th>
+            <th>Puesto</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Estado</th>
+            <th>CV</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display: none;">No hay entrevistas que coincidan con los criterios de búsqueda.</div>
+    </div>
+  </div>
+
+  <script>
+    
+    // ========================================
+    // VARIABLES GLOBALES
+    // ========================================
+    let candidatosData = [];
+    let entrevistasData = [];
+    let entrevistas = [];
+    let filtroActual = 'todos';
+    let formSubmitting = false;
+    let autoRefreshInterval = null; // Nueva variable para el intervalo
+    let isAutoRefreshActive = false; // Control del auto-refresh
+
+    // ========================================
+    // UTILIDADES BÁSICAS
+    // ========================================
+    
+    function getCSRFToken() {
+      const tokenElement = document.querySelector('meta[name="csrf-token"]');
+      return tokenElement ? tokenElement.getAttribute('content') : '';
+    }
+
+    function mostrarNotificacion(mensaje, tipo = 'success') {
+      // Remover notificaciones existentes
+      document.querySelectorAll('.notificacion').forEach(notif => notif.remove());
+
+      const notificacion = document.createElement('div');
+      notificacion.className = `notificacion ${tipo}`;
+      notificacion.textContent = mensaje;
+      document.body.appendChild(notificacion);
+      
+      // Auto-remover después de 4 segundos
+      setTimeout(() => notificacion.remove(), 4000);
+      
+      // Permitir cerrar al hacer clic
+      notificacion.addEventListener('click', () => notificacion.remove());
+    }
+
+    // ========================================
+    // GESTIÓN DE VISTAS
+    // ========================================
+    
+    function mostrarVista(vistaId) {
+      // Ocultar todas las vistas
+      const vistas = ['dashboard', 'vistaCandidatosActivos', 'vistaEntrevistasPendientes'];
+      const secciones = ['quick-actions', 'stats-summary'];
+      
+      vistas.forEach(vista => {
+        const elemento = document.getElementById(vista);
+        if (elemento) elemento.style.display = 'none';
+      });
+
+      secciones.forEach(seccion => {
+        const elemento = document.getElementById(seccion);
+        if (elemento) elemento.style.display = vistaId === 'dashboard' ? 'block' : 'none';
+      });
+
+      // Mostrar la vista seleccionada
+      const vistaSeleccionada = document.getElementById(vistaId);
+      if (vistaSeleccionada) vistaSeleccionada.style.display = 'block';
+
+      // Actualizar botones de navegación
+      document.querySelectorAll('.nav-button').forEach(boton => boton.classList.remove('active'));
+      
+      const botones = document.querySelectorAll('.nav-button');
+      if (vistaId === 'dashboard') botones[0]?.classList.add('active');
+      else if (vistaId === 'vistaCandidatosActivos') botones[1]?.classList.add('active');
+      else if (vistaId === 'vistaEntrevistasPendientes') botones[2]?.classList.add('active');
+
+      // Controlar auto-refresh según la vista
+      if (vistaId === 'vistaEntrevistasPendientes') {
+        iniciarAutoRefresh();
+      } else {
+        detenerAutoRefresh();
+      }
+    }
+
+    function handleCardClick(section) {
+      switch(section) {
+        case 'entrevistas':
+          mostrarVista('vistaEntrevistasPendientes');
+          cargarEntrevistas();
+          break;
+        case 'candidatos':
+          mostrarVista('vistaCandidatosActivos');
+          cargarCandidatos();
+          break;
+        case 'export':
+          window.location.href = '/reportes/excel';
+          break;
+        default:
+          console.log('Sección no encontrada');
+      }
+    }
+
+    // ========================================
+    // FUNCIONES DE AUTO-REFRESH
+    // ========================================
+
+    function iniciarAutoRefresh() {
+      if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+      }
+      
+      autoRefreshInterval = setInterval(() => {
+        // Solo hacer refresh si estamos en la vista de entrevistas y no hay modales abiertos
+        const vistaEntrevistas = document.getElementById('vistaEntrevistasPendientes');
+        const modalesAbiertos = document.querySelectorAll('.modal-overlay');
+        
+        if (vistaEntrevistas && vistaEntrevistas.style.display !== 'none' && modalesAbiertos.length === 0) {
+          cargarEntrevistasSilencioso(); // Cargar sin notificaciones
+        }
+      }, 5000); // cada 5 segundos
+      
+      isAutoRefreshActive = true;
+      console.log('Auto-refresh iniciado cada 5 segundos');
+    }
+
+    function detenerAutoRefresh() {
+      if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+        autoRefreshInterval = null;
+      }
+      isAutoRefreshActive = false;
+      console.log('Auto-refresh detenido');
+    }
+
+    function toggleAutoRefresh() {
+      if (isAutoRefreshActive) {
+        detenerAutoRefresh();
+        mostrarNotificacion('Auto-actualización desactivada', 'info');
+      } else {
+        iniciarAutoRefresh();
+        mostrarNotificacion('Auto-actualización activada', 'success');
+      }
+    }
+
+    // ========================================
+    // CARGA DE DATOS
+    // ========================================
+    
+    async function cargarEstadisticas() {
+      try {
+        const [
+          candidatosResponse,
+          entrevistasResponse,
+          entrevistasHoyResponse,
+          estadisticasResponse
+        ] = await Promise.all([
+          fetch('/api/candidatos-activos'),
+          fetch('/api/entrevistas-pendientes'),
+          fetch('/api/entrevistas-hoy'),
+          fetch('/api/estadisticas-generales')
+        ]);
+
+        // Procesar candidatos activos
+        let candidatosActivos = 0;
+        if (candidatosResponse.ok) {
+          const candidatos = await candidatosResponse.json();
+          candidatosActivos = Array.isArray(candidatos) ? candidatos.length : 0;
+        }
+
+        // Procesar entrevistas pendientes
+        let entrevistasPendientes = 0;
+        if (entrevistasResponse.ok) {
+          const entrevistas = await entrevistasResponse.json();
+          entrevistasPendientes = Array.isArray(entrevistas) ? entrevistas.length : 0;
+        }
+
+        // Procesar entrevistas de hoy
+        let entrevistasHoy = 0;
+        if (entrevistasHoyResponse.ok) {
+          const entrevistasHoyData = await entrevistasHoyResponse.json();
+          entrevistasHoy = Array.isArray(entrevistasHoyData) ? entrevistasHoyData.length : 0;
+        }
+
+        // Procesar estadísticas generales
+        let estadisticasGenerales = {
+          totalUsuarios: 0,
+          entrevistasCompletadas: 0,
+          candidatosAprobados: 0,
+          tiempoCompleto: 0,
+          medioTiempo: 0,
+          porProyecto: 0
+        };
+
+        if (estadisticasResponse.ok) {
+          const stats = await estadisticasResponse.json();
+          estadisticasGenerales = {
+            totalUsuarios: stats.total_usuarios || 0,
+            entrevistasCompletadas: stats.entrevistas_completadas || 0,
+            candidatosAprobados: stats.candidatos_aprobados || 0,
+            tiempoCompleto: stats.tiempo_completo || 0,
+            medioTiempo: stats.medio_tiempo || 0,
+            porProyecto: stats.por_proyecto || 0
+          };
+        }
+
+        // Actualizar UI
+        document.getElementById('contadorCandidatos').textContent = candidatosActivos;
+        document.getElementById('contadorEntrevistas').textContent = entrevistasPendientes;
+        document.getElementById('contadorHoy').textContent = entrevistasHoy;
+
+        document.getElementById('totalUsuarios').textContent = estadisticasGenerales.totalUsuarios;
+        document.getElementById('entrevistasCompletadas').textContent = estadisticasGenerales.entrevistasCompletadas;
+        document.getElementById('candidatosAprobados').textContent = estadisticasGenerales.candidatosAprobados;
+        document.getElementById('tiempoCompleto').textContent = estadisticasGenerales.tiempoCompleto;
+        document.getElementById('medioTiempo').textContent = estadisticasGenerales.medioTiempo;
+        document.getElementById('porProyecto').textContent = estadisticasGenerales.porProyecto;
+
+        // Alerta si hay entrevistas hoy
+        if (entrevistasHoy > 0) {
+          setTimeout(() => {
+            mostrarNotificacion(`Tienes ${entrevistasHoy} entrevista(s) programada(s) para hoy`, 'warning');
+          }, 1000);
+        }
+
+      } catch (error) {
+        console.error('Error al cargar estadísticas:', error);
+        // Mostrar valores de error
+        ['contadorCandidatos', 'contadorEntrevistas', 'contadorHoy', 'totalUsuarios', 
+         'entrevistasCompletadas', 'candidatosAprobados', 'tiempoCompleto', 'medioTiempo', 'porProyecto']
+          .forEach(id => {
+            const elemento = document.getElementById(id);
+            if (elemento) elemento.textContent = '!';
+          });
+        
+        mostrarNotificacion('Error al cargar las estadísticas del sistema', 'error');
+      }
+    }
+
+    async function cargarCandidatos() {
+      const loading = document.getElementById('loadingCandidatos');
+      const error = document.getElementById('errorCandidatos');
+      const tbody = document.querySelector('#tablaCandidatos tbody');
+      
+      loading.style.display = 'block';
+      error.style.display = 'none';
+      tbody.innerHTML = '';
+      
+      try {
+        const response = await fetch('/api/candidatos-activos');
+        
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+        
+        candidatosData = await response.json();
+        loading.style.display = 'none';
+        
+        if (!Array.isArray(candidatosData) || candidatosData.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem; color: #6b7280;">No hay candidatos activos</td></tr>';
+        } else {
+          candidatosData.forEach(candidato => {
+            const row = document.createElement('tr');
+            
+            const tipoContrato = candidato.tipo_contrato === 'tiempo_completo' ? 'Tiempo Completo' : 
+                                candidato.tipo_contrato === 'medio_tiempo' ? 'Medio Tiempo' : 
+                                candidato.tipo_contrato === 'por_proyecto' ? 'Por Proyecto' : 'N/A';
+            
+            row.innerHTML = `
+              <td>${candidato.nombre || 'N/A'}</td>
+              <td>${tipoContrato}</td>
+              <td>${candidato.correo || 'N/A'}</td>
+              <td><span class="status-badge status-activo">Activo</span></td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn btn-edit" onclick="editarCandidato(${candidato.id})" title="Editar candidato">Editar</button>
+                  <button class="btn btn-delete" onclick="eliminarCandidato(${candidato.id})" title="Eliminar candidato">Eliminar</button>
+                </div>
+              </td>
+            `;
+            tbody.appendChild(row);
+          });
+        }
+
+        document.getElementById('contadorCandidatos').textContent = candidatosData.length;
+        mostrarNotificacion('Candidatos cargados correctamente', 'success');
+        
+      } catch (err) {
+        console.error('Error al cargar candidatos:', err);
+        loading.style.display = 'none';
+        error.style.display = 'block';
+        error.textContent = `Error al cargar candidatos: ${err.message}`;
+      }
+    }
+
+    // Función principal para cargar entrevistas (con notificaciones)
+    async function cargarEntrevistas() {
+      const loading = document.getElementById('loadingEntrevistas');
+      const error = document.getElementById('errorEntrevistas');
+      const tbody = document.getElementById('tablaBody');
+      
+      loading.style.display = 'block';
+      error.style.display = 'none';
+      tbody.innerHTML = '';
+      
+      try {
+        const response = await fetch('/api/entrevistas-pendientes');
+        
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+        
+        entrevistasData = await response.json();
+        entrevistas = entrevistasData; // Para compatibilidad
+        loading.style.display = 'none';
+        
+        renderizarEntrevistas();
+        mostrarNotificacion('Entrevistas cargadas correctamente', 'success');
+        
+      } catch (err) {
+        console.error('Error al cargar entrevistas:', err);
+        loading.style.display = 'none';
+        error.style.display = 'block';
+        error.textContent = `Error al cargar entrevistas: ${err.message}`;
+      }
+    }
+
+    // Función silenciosa para auto-refresh (sin notificaciones)
+    async function cargarEntrevistasSilencioso() {
+      try {
+        const response = await fetch('/api/entrevistas-pendientes');
+        
+        if (!response.ok) {
+          console.error(`Error al cargar entrevistas: ${response.status}`);
+          return;
+        }
+        
+        const nuevasEntrevistas = await response.json();
+        
+        // Solo actualizar si hay cambios
+        if (JSON.stringify(nuevasEntrevistas) !== JSON.stringify(entrevistasData)) {
+          entrevistasData = nuevasEntrevistas;
+          entrevistas = entrevistasData;
+          renderizarEntrevistas();
+          
+          // Actualizar contadores en dashboard
+          document.getElementById('contadorEntrevistas').textContent = 
+            entrevistasData.filter(e => !e.estatus || e.estatus === 'pendiente').length;
+          
+          console.log('Entrevistas actualizadas automáticamente');
+        }
+        
+      } catch (err) {
+        console.error('Error en auto-refresh:', err);
+      }
+    }
+
+    function renderizarEntrevistas() {
+      const tbody = document.getElementById('tablaBody');
+      const emptyState = document.getElementById('emptyState');
+      
+      tbody.innerHTML = '';
+      
+      if (!entrevistasData || entrevistasData.length === 0) {
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      
+      entrevistasData.forEach((entrevista, index) => {
+        const row = document.createElement('tr');
+        row.setAttribute('data-entrevista', entrevista.id);
+        row.style.animationDelay = `${index * 0.1}s`;
+        
+        // Formatear fecha
+        let fechaFormateada = 'Fecha no válida';
+        try {
+          const fecha = new Date(entrevista.fecha);
+          if (!isNaN(fecha.getTime())) {
+            fechaFormateada = fecha.toLocaleDateString('es-ES', {
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit'
+            });
+          }
+        } catch (e) {
+          console.error('Error al formatear fecha:', e);
+        }
+
+        // Resaltar si es entrevista de hoy
+        const esHoy = new Date(entrevista.fecha).toDateString() === new Date().toDateString();
+        if (esHoy) {
+          row.style.backgroundColor = '#fef3c7';
+          row.title = 'Entrevista programada para hoy';
+        }
+        
+        row.innerHTML = `
+          <td><strong>${entrevista.candidato || 'N/A'}</strong></td>
+          <td>
+            <div class="contacto-info">
+              <div>${entrevista.correo || 'N/A'}</div>
+              <div>${entrevista.telefono || 'N/A'}</div>
+            </div>
+          </td>
+          <td>${entrevista.puesto || 'N/A'}</td>
+          <td>${fechaFormateada}</td>
+          <td>${entrevista.hora || 'N/A'}</td>
+          <td>
+            <div class="estado-selector">
+              <select id="estado-${entrevista.id}" onchange="cambiarEstadoEntrevista(${entrevista.id}, this.value)" data-estado-actual="${entrevista.estatus || 'pendiente'}">
+                <option value="pendiente" ${(entrevista.estatus || 'pendiente') === 'pendiente' ? 'selected' : ''}>Pendiente</option>
+                <option value="realizada" ${entrevista.estatus === 'realizada' ? 'selected' : ''}>Realizada</option>
+                <option value="completada" ${entrevista.estatus === 'completada' ? 'selected' : ''}>Completada</option>
+                <option value="aprobado" ${entrevista.estatus === 'aprobado' ? 'selected' : ''}>Aprobado</option>
+                <option value="rechazado" ${entrevista.estatus === 'rechazado' ? 'selected' : ''}>Rechazado</option>
+                <option value="cancelada" ${entrevista.estatus === 'cancelada' ? 'selected' : ''}>Cancelada</option>
+                <option value="reprogramada" ${entrevista.estatus === 'reprogramada' ? 'selected' : ''}>Reprogramada</option>
+              </select>
+            </div>
+          </td>
+          <td>
+            ${entrevista.archivo_cv || entrevista.cv_path 
+              ? `<a class="cv-link" href="${entrevista.cv_path || '/ver-cv/' + entrevista.archivo_cv}" target="_blank" title="Ver CV">Ver CV</a>` 
+              : '<span style="color:#6b7280;font-size:0.8rem;">Sin CV</span>'}
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-info" onclick="verDetalles(${entrevista.id})" title="Ver detalles">Ver</button>
+              <button class="btn btn-warning" onclick="reprogramarEntrevista(${entrevista.id})" title="Reprogramar entrevista">Reprogramar</button>
+              <button class="btn btn-delete" onclick="eliminarEntrevista(${entrevista.id})" title="Eliminar entrevista">Eliminar</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      // Aplicar filtro actual
+      if (filtroActual !== 'todos') {
+        filtrarEntrevistas(filtroActual);
+      }
+
+      document.getElementById('contadorEntrevistas').textContent = entrevistasData.filter(e => !e.estatus || e.estatus === 'pendiente').length;
+    }
+
+    // ========================================
+    // GESTIÓN DE ENTREVISTAS
+    // ========================================
+    
+    async function cambiarEstadoEntrevista(id, nuevoEstado) {
+      const entrevista = entrevistasData.find(e => e.id == id);
+      if (!entrevista) {
+        mostrarNotificacion('Entrevista no encontrada', 'error');
+        return;
+      }
+      
+      const estadoAnterior = entrevista.estatus || 'pendiente';
+      if (estadoAnterior === nuevoEstado) return;
+
+      if (nuevoEstado === 'aprobado') {
+        if (!confirm(`¿Confirmas que quieres APROBAR a ${entrevista.candidato}? Esto lo moverá a candidatos activos.`)) {
+          document.getElementById(`estado-${id}`).value = estadoAnterior;
+          return;
+        }
+      } else if (nuevoEstado === 'cancelada') {
+        if (!confirm(`¿Confirmas que quieres CANCELAR la entrevista de ${entrevista.candidato}?`)) {
+          document.getElementById(`estado-${id}`).value = estadoAnterior;
+          return;
+        }
+      }
+
+      try {
+        const response = await fetch(`/api/entrevistas/${id}/estado`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': getCSRFToken()
+          },
+          body: JSON.stringify({ estatus: nuevoEstado })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        
+        if (data.success) {
+          entrevista.estatus = nuevoEstado;
+          
+          if (nuevoEstado === 'aprobado') {
+            try {
+              const resAprobar = await fetch(`/api/entrevistas/${id}/aprobar`, {
+                method: 'PUT',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-CSRF-TOKEN': getCSRFToken()
+                }
+              });
+              
+              if (resAprobar.ok) {
+                mostrarNotificacion(`${entrevista.candidato} aprobado y movido a candidatos activos`, 'success');
+              } else {
+                mostrarNotificacion('Estado actualizado, error al mover a candidatos', 'warning');
+              }
+            } catch (e) {
+              console.error(e);
+              mostrarNotificacion('Error en proceso de aprobación', 'warning');
+            }
+          } else {
+            const estadosText = {
+              'pendiente': 'Pendiente',
+              'realizada': 'Realizada', 
+              'completada': 'Completada',
+              'rechazado': 'Rechazado',
+              'cancelada': 'Cancelada',
+              'reprogramada': 'Reprogramada'
+            };
+            mostrarNotificacion(`Estado cambiado a: ${estadosText[nuevoEstado]}`, 'success');
+          }
+          
+          cargarEstadisticas();
+        } else {
+          throw new Error(data.message || 'Error al cambiar estado');
+        }
+      } catch (e) {
+        console.error(e);
+        mostrarNotificacion('Error al cambiar estado', 'error');
+        document.getElementById(`estado-${id}`).value = estadoAnterior;
+      }
+    }
+
+    // ========================================
+    // FILTROS Y BÚSQUEDA
+    // ========================================
+    
+    function filtrarEntrevistas(estatus = 'todos') {
+      filtroActual = estatus;
+      
+      // Actualizar botones activos
+      document.querySelectorAll('.filtros-estatus .btn').forEach(btn => btn.classList.remove('active'));
+      
+      const textosBotones = {
+        'todos': 'Todas',
+        'pendiente': 'Pendientes', 
+        'completada': 'Completadas',
+        'cancelada': 'Canceladas',
+        'reprogramada': 'Reprogramadas'
+      };
+      
+      document.querySelectorAll('.filtros-estatus .btn').forEach(btn => {
+        if (btn.textContent.includes(textosBotones[estatus] || 'Todas')) {
+          btn.classList.add('active');
+        }
+      });
+
+      // Filtrar filas
+      const tbody = document.querySelector('#tablaEntrevistas tbody');
+      const rows = tbody.querySelectorAll('tr');
+      let contador = 0;
+      
+      rows.forEach(row => {
+        if (row.cells.length < 4) {
+          row.style.display = 'none';
+          return;
+        }
+
+        if (estatus === 'todos') {
+          row.style.display = '';
+          contador++;
+        } else {
+          const select = row.querySelector('select');
+          const estatusRow = select ? select.value : '';
+          
+          if (estatusRow === estatus) {
+            row.style.display = '';
+            contador++;
+          } else {
+            row.style.display = 'none';
+          }
+        }
+      });
+
+      // Mensaje si no hay resultados
+      const emptyState = document.getElementById('emptyState');
+      if (contador === 0 && rows.length > 0) {
+        emptyState.style.display = 'block';
+        emptyState.textContent = `No hay entrevistas con estatus "${textosBotones[estatus]}"`;
+      } else if (contador > 0) {
+        emptyState.style.display = 'none';
+      }
+
+      if (estatus !== 'todos') {
+        mostrarNotificacion(`Mostrando ${contador} entrevista(s) ${textosBotones[estatus].toLowerCase()}`, 'info');
+      }
+    }
+
+    function buscarEntrevistas(termino) {
+      const tbody = document.querySelector('#tablaEntrevistas tbody');
+      const rows = tbody.querySelectorAll('tr');
+      const terminoLower = termino.toLowerCase();
+      
+      let contador = 0;
+      
+      rows.forEach(row => {
+        if (row.cells.length < 4) return;
+        
+        const candidato = row.cells[0].textContent.toLowerCase();
+        const contacto = row.cells[1].textContent.toLowerCase();
+        const puesto = row.cells[2].textContent.toLowerCase();
+        
+        if (terminoLower === '' || 
+            candidato.includes(terminoLower) || 
+            contacto.includes(terminoLower) || 
+            puesto.includes(terminoLower)) {
+          
+          // Solo mostrar si también pasa el filtro de estatus
+          const select = row.querySelector('select');
+          const estatusRow = select ? select.value : '';
+          
+          if (filtroActual === 'todos' || estatusRow === filtroActual) {
+            row.style.display = '';
+            contador++;
+          } else {
+            row.style.display = 'none';
+          }
+        } else {
+          row.style.display = 'none';
+        }
+      });
+      
+      const emptyState = document.getElementById('emptyState');
+      if (contador === 0) {
+        emptyState.style.display = 'block';
+        emptyState.textContent = termino ? `No se encontraron resultados para "${termino}"` : 'No hay entrevistas que mostrar';
+      } else {
+        emptyState.style.display = 'none';
+      }
+    }
+
+    async function aplicarFiltrosAvanzados() {
+      const filtros = {
+        estado: filtroActual === 'todos' ? null : filtroActual,
+        fecha_desde: document.getElementById('fechaDesde').value || null,
+        fecha_hasta: document.getElementById('fechaHasta').value || null,
+        tipo_contrato: document.getElementById('tipoContratoFiltro').value || null
+      };
+      
+      // Validar fechas
+      if (filtros.fecha_desde && filtros.fecha_hasta && filtros.fecha_desde > filtros.fecha_hasta) {
+        mostrarNotificacion('La fecha desde no puede ser mayor que la fecha hasta', 'warning');
+        return;
+      }
+      
+      mostrarNotificacion('Aplicando filtros avanzados...', 'info');
+      await cargarEntrevistas();
+    }
+
+    function limpiarFiltrosAvanzados() {
+      document.getElementById('fechaDesde').value = '';
+      document.getElementById('fechaHasta').value = '';
+      document.getElementById('tipoContratoFiltro').value = 'todos';
+      document.getElementById('busquedaEntrevistas').value = '';
+      
+      filtroActual = 'todos';
+      cargarEntrevistas();
+      mostrarNotificacion('Filtros limpiados', 'success');
+    }
+
+    function exportarEntrevistasActuales() {
+      const tbody = document.querySelector('#tablaEntrevistas tbody');
+      const rowsVisibles = Array.from(tbody.querySelectorAll('tr')).filter(row => 
+        row.style.display !== 'none' && row.cells.length >= 6
+      );
+      
+      if (rowsVisibles.length === 0) {
+        mostrarNotificacion('No hay entrevistas para exportar', 'warning');
+        return;
+      }
+      
+      let csv = 'Candidato,Contacto,Puesto,Fecha,Hora,Estado\n';
+      
+      rowsVisibles.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        const candidato = cells[0].textContent.trim().replace(/"/g, '""');
+        const contacto = cells[1].textContent.trim().replace(/"/g, '""').replace(/\n/g, ' ');
+        const puesto = cells[2].textContent.trim().replace(/"/g, '""');
+        const fecha = cells[3].textContent.trim().replace(/"/g, '""');
+        const hora = cells[4].textContent.trim().replace(/"/g, '""');
+        const select = cells[5].querySelector('select');
+        const estado = select ? select.value : '';
+        
+        csv += `"${candidato}","${contacto}","${puesto}","${fecha}","${hora}","${estado}"\n`;
+      });
+      
+      // Crear y descargar archivo
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      
+      const timestamp = new Date().toISOString().split('T')[0];
+      const filename = `entrevistas_${filtroActual}_${timestamp}.csv`;
+      link.setAttribute('download', filename);
+      
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      URL.revokeObjectURL(url);
+      mostrarNotificacion(`Exportadas ${rowsVisibles.length} entrevistas a ${filename}`, 'success');
+    }
+
+    // ========================================
+    // MODALES Y FUNCIONES AVANZADAS
+    // ========================================
+
+    function reprogramarEntrevista(id) {
+      const entrevista = entrevistasData.find(e => e.id == id);
+      if (!entrevista) {
+        mostrarNotificacion('Entrevista no encontrada', 'error');
+        return;
+      }
+
+      // Crear modal
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      modal.id = 'modalReprogramar';
+
+      const modalContent = document.createElement('div');
+      modalContent.className = 'modal-content modal-reprogramar';
+      modalContent.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem;">
+          <h2 style="margin: 0; color: #1e293b;">Reprogramar Entrevista</h2>
+          <button onclick="cerrarModalReprogramar()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+        </div>
+        <div style="margin-bottom: 1.5rem; padding: 1rem; background: #f8fafc; border-radius: 8px;">
+          <h3 style="margin: 0 0 0.5rem 0; color: #374151;">Entrevista actual:</h3>
+          <p style="margin: 0;"><strong>${entrevista.candidato}</strong> - ${entrevista.puesto}</p>
+          <p style="margin: 0.25rem 0 0 0; font-size: 0.9rem; color: #64748b;">Fecha actual: ${formatearFecha(entrevista.fecha)} a las ${entrevista.hora}</p>
+        </div>
+        <form id="formReprogramar">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="nuevaFecha">Nueva Fecha</label>
+              <input type="date" id="nuevaFecha" name="fecha" required value="${entrevista.fecha}">
+            </div>
+            <div class="form-group">
+              <label for="nuevaHora">Nueva Hora</label>
+              <input type="time" id="nuevaHora" name="hora" required value="${entrevista.hora}">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="motivo">Motivo de la reprogramacion</label>
+            <textarea id="motivo" name="motivo" rows="3" placeholder="Escribe el motivo del cambio de fecha/hora..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="notificacionCandidato" name="notificar" checked style="width: auto; margin-right: 0.5rem;">
+              Notificar al candidato por correo
+            </label>
+          </div>
+          <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+            <button type="button" onclick="cerrarModalReprogramar()" style="padding: 0.75rem 1.5rem; border: 2px solid #e2e8f0; background: #fff; color: #374151; border-radius: 8px; cursor: pointer;">Cancelar</button>
+            <button type="submit" style="padding: 0.75rem 1.5rem; background: #f59e0b; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 500;">Reprogramar</button>
+          </div>
+        </form>
+      `;
+      
+      modal.appendChild(modalContent);
+      document.body.appendChild(modal);
+
+      document.getElementById('formReprogramar').addEventListener('submit', e => {
+        e.preventDefault();
+        guardarReprogramacion(id);
+      });
+
+      modal.addEventListener('click', e => {
+        if (e.target === modal) cerrarModalReprogramar();
+      });
+    }
+
+    function cerrarModalReprogramar() {
+      const modal = document.getElementById('modalReprogramar');
+      if (modal) modal.remove();
+    }
+
+    async function guardarReprogramacion(id) {
+      const form = document.getElementById('formReprogramar');
+      const dataForm = new FormData(form);
+      const datos = {
+        fecha: dataForm.get('fecha'),
+        hora: dataForm.get('hora'),
+        motivo: dataForm.get('motivo') || 'Sin motivo especificado',
+        notificar: dataForm.get('notificar') ? true : false,
+        estatus: 'reprogramada'
+      };
+      
+      try {
+        const response = await fetch(`/api/entrevistas/${id}/reprogramar`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': getCSRFToken()
+          },
+          body: JSON.stringify(datos)
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+        
+        const responseData = await response.json();
+        
+        if (responseData.success) {
+          mostrarNotificacion('Entrevista reprogramada correctamente', 'success');
+          cerrarModalReprogramar();
+          cargarEntrevistas();
+          cargarEstadisticas();
+        } else {
+          throw new Error(responseData.message || 'Error al reprogramar');
+        }
+      } catch (err) {
+        console.error(err);
+        mostrarNotificacion('Error al reprogramar', 'error');
+      }
+    }
+
+    function verDetalles(id) {
+      const entrevista = entrevistasData.find(e => e.id == id);
+      if (!entrevista) {
+        mostrarNotificacion('Entrevista no encontrada', 'error');
+        return;
+      }
+      
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      modal.id = 'modalDetalles';
+
+      const modalContent = document.createElement('div');
+      modalContent.className = 'modal-content';
+      modalContent.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem;">
+          <h2 style="margin: 0; color: #1e293b;">Detalles de la Entrevista</h2>
+          <button onclick="cerrarModalDetalles()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 1.5rem;">
+          <div>
+            <h3 style="color: #374151; margin-bottom: 1rem;">Informacion del Candidato</h3>
+            <p><strong>Nombre:</strong> ${entrevista.candidato}</p>
+            <p><strong>Correo:</strong> ${entrevista.correo}</p>
+            <p><strong>Telefono:</strong> ${entrevista.telefono}</p>
+            <p><strong>Direccion:</strong> ${entrevista.direccion || 'No especificada'}</p>
+          </div>
+          <div>
+            <h3 style="color: #374151; margin-bottom: 1rem;">Informacion de la Entrevista</h3>
+            <p><strong>Puesto:</strong> ${entrevista.puesto}</p>
+            <p><strong>Fecha:</strong> ${formatearFecha(entrevista.fecha)}</p>
+            <p><strong>Hora:</strong> ${entrevista.hora}</p>
+            <p><strong>Estado:</strong> <span class="estado ${entrevista.estatus}">${capitalizar(entrevista.estatus || 'pendiente')}</span></p>
+            ${entrevista.archivo_cv || entrevista.cv_path ? `<p><strong>CV:</strong> <a class="cv-link" onclick="descargarCV(${entrevista.id})">Descargar archivo</a></p>` : '<p><strong>CV:</strong> <span style="color: #6b7280;">No disponible</span></p>'}
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+          <button onclick="cerrarModalDetalles()" style="padding: 0.75rem 1.5rem; border: 2px solid #e2e8f0; background: #fff; color: #374151; border-radius: 8px; cursor: pointer; font-weight: 500;">Cerrar</button>
+        </div>
+      `;
+      
+      modal.appendChild(modalContent);
+      document.body.appendChild(modal);
+      
+      modal.addEventListener('click', e => {
+        if (e.target === modal) cerrarModalDetalles();
+      });
+    }
+
+    function cerrarModalDetalles() {
+      const modal = document.getElementById('modalDetalles');
+      if (modal) modal.remove();
+    }
+
+    function descargarCV(id) {
+      const entrevista = entrevistasData.find(e => e.id == id);
+      if (!entrevista || (!entrevista.archivo_cv && !entrevista.cv_path)) {
+        mostrarNotificacion('No hay CV para este candidato', 'error');
+        return;
+      }
+      
+      try {
+        const cvUrl = entrevista.cv_path || `/api/descargar-cv/${id}`;
+        window.open(cvUrl, '_blank');
+        mostrarNotificacion(`Descargando CV de ${entrevista.candidato}...`, 'success');
+      } catch (e) {
+        console.error(e);
+        mostrarNotificacion('Error al descargar CV', 'error');
+      }
+    }
+
+    async function eliminarEntrevista(id) {
+      const entrevista = entrevistasData.find(e => e.id == id);
+      if (!entrevista) {
+        mostrarNotificacion('Entrevista no encontrada', 'error');
+        return;
+      }
+      
+      if (!confirm(`¿Seguro que deseas eliminar la entrevista de ${entrevista.candidato}?\n\nEsta accion no se puede deshacer.`)) return;
+
+      try {
+        const response = await fetch(`/api/entrevistas/${id}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': getCSRFToken()
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          const fila = document.querySelector(`tr[data-entrevista="${id}"]`);
+          if (fila) {
+            fila.classList.add('fade-out');
+            setTimeout(() => {
+              entrevistasData = entrevistasData.filter(e => e.id != id);
+              entrevistas = entrevistasData;
+              renderizarEntrevistas();
+              cargarEstadisticas();
+              mostrarNotificacion('Entrevista eliminada', 'success');
+            }, 300);
+          }
+        } else {
+          mostrarNotificacion(data.message || 'Error al eliminar', 'error');
+        }
+      } catch (e) {
+        console.error(e);
+        mostrarNotificacion('Error al eliminar', 'error');
+      }
+    }
+
+    // ========================================
+    // GESTIÓN DE CANDIDATOS
+    // ========================================
+
+    function editarCandidato(id) {
+      if (!id || isNaN(id)) {
+        mostrarNotificacion('ID de candidato no valido', 'error');
+        return;
+      }
+      window.location.href = `/candidatos/${id}/editar`;
+    }
+
+    async function eliminarCandidato(id) {
+      if (!id || isNaN(id)) {
+        mostrarNotificacion('ID de candidato no valido', 'error');
+        return;
+      }
+      
+      if (!confirm('¿Estas seguro de eliminar este candidato? Esto eliminara todas sus entrevistas y no se podra revertir.')) return;
+      
+      try {
+        const response = await fetch(`/api/candidatos/${id}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': getCSRFToken()
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          const fila = document.querySelector(`#tablaCandidatos tbody tr:has(button[onclick="eliminarCandidato(${id})"])`);
+          if (fila) {
+            fila.classList.add('fade-out');
+          }
+          setTimeout(() => {
+            candidatosData = candidatosData.filter(c => c.id != id);
+            cargarCandidatos();
+            cargarEstadisticas();
+            mostrarNotificacion('Candidato eliminado', 'success');
+          }, 300);
+        } else {
+          mostrarNotificacion(data.message || 'Error en eliminacion', 'error');
+        }
+      } catch (e) {
+        console.error(e);
+        mostrarNotificacion('Error al eliminar candidato', 'error');
+      }
+    }
+
+    // ========================================
+    // FUNCIONES ESPECIALES
+    // ========================================
+
+    async function mostrarEntrevistasHoy() {
+      try {
+        const response = await fetch('/api/entrevistas-hoy');
+        
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+        
+        const entrevistasHoy = await response.json();
+        
+        if (Array.isArray(entrevistasHoy) && entrevistasHoy.length > 0) {
+          let mensaje = `Tienes ${entrevistasHoy.length} entrevista(s) programada(s) para hoy:\n\n`;
+          
+          entrevistasHoy.forEach((entrevista, index) => {
+            const hora = entrevista.hora || 'Sin hora definida';
+            const candidato = entrevista.candidato || 'Candidato sin nombre';
+            const estatus = entrevista.estatus || 'pendiente';
+            mensaje += `${index + 1}. ${candidato} - ${hora} (${estatus})\n`;
+          });
+          
+          mensaje += '\n¿Deseas ir a la pagina de entrevistas?';
+          
+          if (confirm(mensaje)) {
+            mostrarVista('vistaEntrevistasPendientes');
+            await cargarEntrevistas();
+            setTimeout(() => {
+              mostrarNotificacion('Mostrando todas las entrevistas. Las de hoy estan resaltadas.', 'info');
+            }, 500);
+          }
+        } else {
+          mostrarNotificacion('No hay entrevistas programadas para hoy', 'info');
+        }
+        
+      } catch (error) {
+        console.error('Error al cargar entrevistas de hoy:', error);
+        const entrevistasHoy = parseInt(document.getElementById('contadorHoy').textContent) || 0;
+        
+        if (entrevistasHoy > 0) {
+          if (confirm(`Tienes ${entrevistasHoy} entrevista(s) programada(s) para hoy.\n\n¿Deseas ir a la pagina de entrevistas?`)) {
+            mostrarVista('vistaEntrevistasPendientes');
+            cargarEntrevistas();
+          }
+        } else {
+          mostrarNotificacion('Error al cargar las entrevistas de hoy', 'error');
+        }
+      }
+    }
+
+    // ========================================
+    // UTILIDADES DE FORMATO
+    // ========================================
+
+    function formatearFecha(fechaStr) {
+      if (!fechaStr) return 'Fecha no valida';
+      try {
+        const fecha = new Date(fechaStr);
+        if (isNaN(fecha.getTime())) return 'Fecha no valida';
+        return fecha.toLocaleDateString('es-ES', {
+          year: 'numeric',
+          month: '2-digit', 
+          day: '2-digit'
+        });
+      } catch (e) {
+        return 'Fecha no valida';
+      }
+    }
+
+    function capitalizar(str) {
+      if (!str) return '';
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    // ========================================
+    // ANIMACIONES Y EFECTOS
+    // ========================================
+    
+    function aplicarAnimaciones() {
+      const cards = document.querySelectorAll('.card');
+      const actionCards = document.querySelectorAll('.action-card');
+      
+      // Animar tarjetas principales
+      cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        
+        setTimeout(() => {
+          card.style.transition = 'all 0.6s ease';
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+        }, index * 100);
+      });
+
+      // Animar tarjetas de acciones
+      actionCards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateX(-20px)';
+        
+        setTimeout(() => {
+          card.style.transition = 'all 0.4s ease';
+          card.style.opacity = '1';
+          card.style.transform = 'translateX(0)';
+        }, 500 + (index * 100));
+      });
+    }
+
+    // ========================================
+    // CONFIGURACIÓN DE EVENTOS
+    // ========================================
+    
+    function configurarEventosEspeciales() {
+      // Prevenir formularios duplicados
+      document.addEventListener('submit', function(e) {
+        if (formSubmitting) {
+          e.preventDefault();
+          return false;
+        }
+        formSubmitting = true;
+        setTimeout(() => {
+          formSubmitting = false;
+        }, 3000);
+      });
+
+      // Tooltip para selectores de estado
+      document.addEventListener('mouseover', function(e) {
+        const select = e.target.closest('.estado-selector select');
+        if (select && !select.title) {
+          select.title = 'Cambiar estado de la entrevista';
+        }
+      });
+    }
+
+    // ========================================
+    // INICIALIZACIÓN
+    // ========================================
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      try {
+        // Mensaje de bienvenida
+        setTimeout(() => {
+          mostrarNotificacion('Bienvenido al Panel de Administracion - Auto-refresh activado', 'success');
+        }, 500);
+
+        // Aplicar animaciones
+        aplicarAnimaciones();
+
+        // Cargar datos iniciales
+        cargarEstadisticas();
+
+        // Configurar funcionalidades
+        configurarEventosEspeciales();
+
+        // Verificar conexion
+        if (!navigator.onLine) {
+          mostrarNotificacion('Sin conexion a internet. Los datos pueden no estar actualizados.', 'warning');
+        }
+
+        console.log('Dashboard cargado correctamente con auto-refresh');
+        
+      } catch (error) {
+        console.error('Error durante la inicializacion:', error);
+        mostrarNotificacion('Error al inicializar el dashboard', 'error');
+      }
+    });
+
+    // Event listeners para conexion
+    window.addEventListener('online', () => {
+      mostrarNotificacion('Conexion restaurada', 'success');
+      cargarEstadisticas();
+    });
+
+    window.addEventListener('offline', () => {
+      mostrarNotificacion('Sin conexion a internet', 'warning');
+      detenerAutoRefresh(); // Detener auto-refresh sin conexión
+    });
+
+    // Manejar errores globales
+    window.addEventListener('error', function(e) {
+      console.error('Error global:', e.error);
+      mostrarNotificacion('Se produjo un error inesperado', 'error');
+    });
+
+    // Limpiar intervalos al salir
+    window.addEventListener('beforeunload', function() {
+      detenerAutoRefresh();
+    });
+  </script>
+</body>
+</html>

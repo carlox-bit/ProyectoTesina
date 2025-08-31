@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consorcio Monroe - Reclutamiento</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav a:hover {
+            color: #3498db;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            padding: 120px 0 80px;
+            text-align: center;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero-cta {
+            background: #e74c3c;
+            color: white;
+            padding: 1rem 2rem;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .hero-cta:hover {
+            background: #c0392b;
+        }
+
+        .seccion {
+            padding: 80px 0;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+            padding-left: 2rem;
+            padding-right: 2rem;
+        }
+
+        .seccion h2 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: #2c3e50;
+        }
+
+        .seccion p {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .valores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .valor {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .valor h3 {
+            color: #3498db;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .productos-servicios {
+            padding: 80px 0;
+            background: #f8f9fa;
+        }
+
+        .productos-servicios h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: #2c3e50;
+        }
+
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .producto {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .producto:hover {
+            transform: translateY(-5px);
+        }
+
+        .producto img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .producto-info {
+            padding: 1.5rem;
+        }
+
+        .producto-info h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .boton-mas {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .vacantes {
+            padding: 80px 0;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-left: 2rem;
+            padding-right: 2rem;
+        }
+
+        .vacantes h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: #2c3e50;
+        }
+
+        .vacante {
+            background: #f8f9fa;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+        }
+
+        .vacante h3 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .vacante ul {
+            margin: 1rem 0 1rem 2rem;
+        }
+
+        .boton-postular {
+            background: #27ae60;
+            color: white;
+            padding: 1rem 2rem;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 1rem;
+            transition: background 0.3s;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .boton-postular:hover {
+            background: #229954;
+        }
+
+        .boton-postular:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .contacto {
+            padding: 80px 0;
+            background: #2c3e50;
+            color: white;
+        }
+
+        .contacto h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .formulario {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        button[type="submit"] {
+            background: #e74c3c;
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button[type="submit"]:hover {
+            background: #c0392b;
+        }
+
+        button[type="submit"]:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .info-contacto {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 3rem auto 0;
+            padding: 0 2rem;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-item h3 {
+            color: #3498db;
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            background: #1a252f;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .formulario-entrevista {
+            display: none;
+            padding: 80px 0;
+            background: #2c3e50;
+            color: white;
+        }
+
+        .formulario-entrevista.activo {
+            display: block;
+        }
+
+        .mensaje-exito {
+            background: #27ae60;
+            color: white;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .mensaje-error {
+            background: #e74c3c;
+            color: white;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading {
+            position: relative;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            top: 50%;
+            right: -25px;
+            transform: translateY(-50%);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 1rem;
+            }
+
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .seccion h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                Consorcio Monroe
+            </div>
+            <nav class="nav">
+                <ul>
+                    <li><a href="#inicio">Inicio</a></li>
+                    <li><a href="#empresa">La Empresa</a></li>
+                    <li><a href="#productos-servicios">Productos y servicios</a></li>
+                    <li><a href="#oportunidad">Oportunidad</a></li>
+                    <li><a href="#contacto">Contacto</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="inicio" class="hero">
+        <div class="hero-content">
+            <h1>Únete a Nuestro Equipo</h1>
+            <p>Descubre las oportunidades laborales que Consorcio Monroe tiene para ti</p>
+            <a href="#oportunidad" class="hero-cta">Ver Oportunidades</a>
+        </div>
+    </section>
+    
+    <main>
+        <!-- Sección de Inicio con texto centrado -->
+        <section id="inicio-contenido" class="seccion">
+            <h2>Bienvenidos a Consorcio Monroe</h2>
+            <p>Somos una empresa 100% mexicana dedicada a la distribución</p>
+            <p>de productos que fomentan una mejor calidad en la alimentación.</p>
+        </section>
+
+        <!-- Sección de La Empresa -->
+        <section id="empresa" class="seccion" style="background: linear-gradient(135deg, #f8f9fa, #e8eaef);">
+            <h2>Nuestra Empresa</h2>
+            <p>Consorcio Monroe nació en 2010 con la visión de transformar el mercado alimentario a través de productos innovadores y de la más alta calidad. A lo largo de estos años, hemos crecido de manera constante, expandiendo nuestras operaciones y diversificando nuestro catálogo de productos nutritivos.</p>
+            <p>Nuestra misión es proporcionar productos alimentarios de la más alta calidad, superando las expectativas de nuestros clientes y contribuyendo a una mejor alimentación en México.</p>
+            
+            <div class="valores">
+                <div class="valor">
+                    <h3>Desarrollo</h3>
+                    <p>Ofrecemos un proceso de crecimiento y expansión a nivel personal y profesional.</p>
+                </div>
+                <div class="valor">
+                    <h3>Nutrición</h3>
+                    <p>Promovemos una alimentación saludable y balanceada, ofreciendo productos que contribuyen al bienestar de nuestros consumidores.</p>
+                </div>
+                <div class="valor">
+                    <h3>Negocio</h3>
+                    <p>Te ofrecemos una oportunidad de asociarte mediante un sistema de franquicias.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Productos y Servicios -->
+        <section id="productos-servicios" class="productos-servicios">
+            <h2>Nuestros Productos y Servicios</h2>
+            <p style="text-align: center; max-width: 800px; margin: 0 auto 3rem;">Ofrecemos una amplia gama de productos alimentarios de calidad premium para satisfacer las necesidades nutricionales de nuestros clientes. Descubre cómo contribuimos a una mejor alimentación con nuestros productos especializados.</p>
+            
+            <div class="productos-grid">
+                <div class="producto">
+                    <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&h=200&fit=crop" alt="Productos Orgánicos">
+                    <div class="producto-info">
+                        <h3>Productos Orgánicos</h3>
+                        <p>Selección premium de alimentos orgánicos certificados, libres de pesticidas y químicos, para una alimentación más natural y saludable.</p>
+                        <a href="#" class="boton-mas">Más información</a>
+                    </div>
+                </div>
+                
+                <div class="producto">
+                    <img src="https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=400&h=200&fit=crop" alt="Suplementos Nutricionales">
+                    <div class="producto-info">
+                        <h3>Suplementos Nutricionales</h3>
+                        <p>Línea completa de suplementos vitamínicos y minerales de alta calidad para complementar una dieta balanceada y nutritiva.</p>
+                        <a href="#" class="boton-mas">Más información</a>
+                    </div>
+                </div>
+                
+                <div class="producto">
+                    <img src="https://images.unsplash.com/photo-1506617420156-8e4536971650?w=400&h=200&fit=crop" alt="Alimentos Funcionales">
+                    <div class="producto-info">
+                        <h3>Alimentos Funcionales</h3>
+                        <p>Productos alimentarios enriquecidos con nutrientes específicos que brindan beneficios adicionales para la salud y el bienestar.</p>
+                        <a href="#" class="boton-mas">Más información</a>
+                    </div>
+                </div>
+                
+                <div class="producto">
+                    <img src="https://images.unsplash.com/photo-1559925393-8be0ec4767c8?w=400&h=200&fit=crop" alt="Distribución Especializada">
+                    <div class="producto-info">
+                        <h3>Distribución Especializada</h3>
+                        <p>Servicio integral de distribución con cadena de frío y manejo especializado para garantizar la calidad de los productos.</p>
+                        <a href="#" class="boton-mas">Más información</a>
+                    </div>
+                </div>
+                
+                <div class="producto">
+                    <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=400&h=200&fit=crop" alt="Asesoría Nutricional">
+                    <div class="producto-info">
+                        <h3>Asesoría Nutricional</h3>
+                        <p>Servicio de consultoría especializada para ayudar a nuestros clientes a elegir los productos más adecuados para sus necesidades.</p>
+                        <a href="#" class="boton-mas">Más información</a>
+                    </div>
+                </div>
+                
+                <div class="producto">
+                    <img src="https://images.unsplash.com/photo-1556742111-a301076d9d18?w=400&h=200&fit=crop" alt="Productos Gourmet">
+                    <div class="producto-info">
+                        <h3>Productos Gourmet</h3>
+                        <p>Selección exclusiva de productos gourmet y especialidades culinarias de alta calidad para paladares exigentes.</p>
+                        <a href="#" class="boton-mas">Más información</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Vacantes -->
+        <section id="oportunidad" class="vacantes">
+            <h2>Oportunidades Laborales</h2>
+
+            <article class="vacante">
+                <h3>Ventas - Tiempo Completo</h3>
+                <p><strong>Horario:</strong> Lunes a Sábado, 9:00 AM - 7:00 PM</p>
+                <p><strong>Área:</strong> Ventas (NO Cambaceo)</p>
+                <p><strong>Requisitos:</strong></p>
+                <ul>
+                    <li>Edad: 20 a 35 años</li>
+                    <li>Gusto por las ventas</li>
+                    <li>Escolaridad mínima: Preparatoria</li>
+                    <li>Experiencia en ventas de productos alimentarios (deseable)</li>
+                </ul>
+                <p><strong>Ofrecemos:</strong></p>
+                <ul>
+                    <li>Contratación inmediata</li>
+                    <li>Capacitación pagada</li>
+                    <li>Crecimiento laboral</li>
+                    <li>Comisiones atractivas</li>
+                    <li>Prestaciones superiores a la ley</li>
+                </ul>
+                <button class="boton-postular" onclick="mostrarFormulario('tiempo-completo')">Registrar Entrevista</button>
+            </article>
+
+            <article class="vacante">
+                <h3>Lead Marketing - Medio Tiempo</h3>
+                <p><strong>Horario:</strong> Lunes a Sábado, 4 horas diarias</p>
+                <p><strong>Funciones:</strong> Atención a clientes y agendar citas</p>
+                <p><strong>Requisitos:</strong></p>
+                <ul>
+                    <li>Edad: 18 a 45 años</li>
+                    <li>Escolaridad mínima: Secundaria</li>
+                    <li>Excelente comunicación telefónica</li>
+                    <li>Conocimientos básicos de computación</li>
+                </ul>
+                <p><strong>Ofrecemos:</strong></p>
+                <ul>
+                    <li>Contratación inmediata</li>
+                    <li>Capacitación pagada</li>
+                    <li>Flexibilidad de horario</li>
+                    <li>Salario fijo</li>
+                    <li>Bonos de productividad</li>
+                    <li>Ingreso quincenal</li>
+                    <li>Ambiente de trabajo dinámico</li>
+                </ul>
+                <button class="boton-postular" onclick="mostrarFormulario('medio-tiempo')">Registrar Entrevista</button>
+            </article>
+        </section>
+
+        <!-- FORMULARIO TIEMPO COMPLETO CON CAMBIOS AJAX -->
+        <section id="formulario-tiempo-completo" class="formulario-entrevista">
+            <h2>Entrevista - Tiempo Completo</h2>
+            <div class="formulario">
+                <div id="mensaje-tc" class="mensaje-exito"></div>
+                <div id="error-tc" class="mensaje-error"></div>
+                <form id="form-tiempo-completo">
+                    <div class="form-group">
+                        <label for="nombre_tc">Nombre Completo:</label>
+                        <input type="text" id="nombre_tc" name="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="correo_tc">Correo Electrónico:</label>
+                        <input type="email" id="correo_tc" name="correo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono_tc">Teléfono:</label>
+                        <input type="tel" id="telefono_tc" name="telefono" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="direccion_tc">Dirección:</label>
+                        <input type="text" id="direccion_tc" name="direccion">
+                    </div>
+                    <div class="form-group">
+                        <label for="fecha_tc">Fecha de Entrevista:</label>
+                        <input type="date" id="fecha_tc" name="fecha" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="hora_tc">Hora de Entrevista:</label>
+                        <select id="hora_tc" name="hora" required disabled>
+                            <option value="">Selecciona una fecha primero</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cv_tc">Adjuntar CV (PDF o Word):</label>
+                        <input type="file" id="cv_tc" name="cv" accept=".pdf,.doc,.docx" required>
+                    </div>
+                    <button type="submit">Confirmar Entrevista</button>
+                    <button type="button" onclick="ocultarFormularios()" style="background: #95a5a6; margin-left: 10px;">Cancelar</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- FORMULARIO MEDIO TIEMPO CON CAMBIOS AJAX -->
+        <section id="formulario-medio-tiempo" class="formulario-entrevista">
+            <h2>Entrevista - Medio Tiempo</h2>
+            <div class="formulario">
+                <div id="mensaje-mt" class="mensaje-exito"></div>
+                <div id="error-mt" class="mensaje-error"></div>
+                <form id="form-medio-tiempo">
+                    <div class="form-group">
+                        <label for="nombre_mt">Nombre Completo:</label>
+                        <input type="text" id="nombre_mt" name="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="correo_mt">Correo Electrónico:</label>
+                        <input type="email" id="correo_mt" name="correo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono_mt">Teléfono:</label>
+                        <input type="tel" id="telefono_mt" name="telefono" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="direccion_mt">Dirección:</label>
+                        <input type="text" id="direccion_mt" name="direccion">
+                    </div>
+                    <div class="form-group">
+                        <label for="fecha_mt">Fecha de Entrevista:</label>
+                        <input type="date" id="fecha_mt" name="fecha" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="hora_mt">Hora de Entrevista:</label>
+                        <select id="hora_mt" name="hora" required disabled>
+                            <option value="">Selecciona una fecha primero</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cv_mt">Adjuntar CV (PDF o Word):</label>
+                        <input type="file" id="cv_mt" name="cv" accept=".pdf,.doc,.docx" required>
+                    </div>
+                    <button type="submit">Confirmar Entrevista</button>
+                    <button type="button" onclick="ocultarFormularios()" style="background: #95a5a6; margin-left: 10px;">Cancelar</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Sección de Contacto -->
+        <section id="contacto" class="contacto">
+            <h2>Contáctanos</h2>
+            
+            <div class="formulario">
+                <p>Si tienes alguna duda sobre nuestras vacantes o deseas obtener más información sobre Consorcio Monroe, no dudes en contactarnos a través del siguiente formulario:</p>
+                
+                <form id="form-contacto">
+                    <div class="form-group">
+                        <label for="nombre">Nombre completo:</label>
+                        <input type="text" id="nombre" name="nombre" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Correo electrónico:</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="telefono">Teléfono:</label>
+                        <input type="text" id="telefono" name="telefono">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="mensaje">Mensaje:</label>
+                        <textarea id="mensaje" name="mensaje" rows="5" required></textarea>
+                    </div>
+                    
+                    <button type="submit">Enviar mensaje</button>
+                </form>
+            </div>
+            
+            <div class="info-contacto">
+                <div class="info-item">
+                    <h3>Dirección</h3>
+                    <p>Av. Principal #123<br>Col. Centro<br>Ciudad de México, CP 12345</p>
+                </div>
+                
+                <div class="info-item">
+                    <h3>Teléfono</h3>
+                    <p>(55) 1234-5678</p>
+                </div>
+                
+                <div class="info-item">
+                    <h3>Email</h3>
+                    <p>contacto@consorciomonroe.com</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2025 Consorcio Monroe - Todos los derechos reservados</p>
+    </footer>
+
+    <script>
+        // Configuración de horarios disponibles
+        const horarios = {
+            'tiempo-completo': ['09:00', '11:00', '13:00', '15:00'],
+            'medio-tiempo': ['10:00', '12:00', '14:00', '16:00']
+        };
+
+        // Función para mostrar formularios
+        function mostrarFormulario(tipo) {
+            ocultarFormularios();
+            const formulario = document.getElementById(`formulario-${tipo}`);
+            formulario.classList.add('activo');
+            formulario.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Función para ocultar formularios
+        function ocultarFormularios() {
+            document.getElementById('formulario-tiempo-completo').classList.remove('activo');
+            document.getElementById('formulario-medio-tiempo').classList.remove('activo');
+            
+            // Limpiar mensajes
+            document.getElementById('mensaje-tc').style.display = 'none';
+            document.getElementById('error-tc').style.display = 'none';
+            document.getElementById('mensaje-mt').style.display = 'none';
+            document.getElementById('error-mt').style.display = 'none';
+        }
+
+        // Función para mostrar mensajes
+        function mostrarMensaje(tipo, mensaje, esError = false) {
+            const mensajeElement = document.getElementById(esError ? `error-${tipo}` : `mensaje-${tipo}`);
+            const otroMensaje = document.getElementById(esError ? `mensaje-${tipo}` : `error-${tipo}`);
+            
+            // Ocultar el otro tipo de mensaje
+            otroMensaje.style.display = 'none';
+            
+            // Mostrar mensaje actual
+            mensajeElement.textContent = mensaje;
+            mensajeElement.style.display = 'block';
+            
+            // Auto-ocultar después de 5 segundos si es éxito
+            if (!esError) {
+                setTimeout(() => {
+                    mensajeElement.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Función para obtener el día de la semana correctamente (corregida)
+        function obtenerDiaSemana(fechaString) {
+            // Dividir la fecha para evitar problemas de zona horaria
+            const [año, mes, dia] = fechaString.split('-').map(num => parseInt(num));
+            // Crear fecha con hora local (no UTC)
+            const fecha = new Date(año, mes - 1, dia);
+            return fecha.getDay(); // 0 = Domingo, 1 = Lunes, etc.
+        }
+
+        // Función para validar si es fin de semana
+        function esFinDeSemana(fechaString) {
+            const dia = obtenerDiaSemana(fechaString);
+            return dia === 0 || dia === 6; // Domingo o Sábado
+        }
+
+        // Función para obtener nombre del día
+        function obtenerNombreDia(fechaString) {
+            const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            const dia = obtenerDiaSemana(fechaString);
+            return dias[dia];
+        }
+
+        // Función para enviar formulario con AJAX
+        async function enviarFormulario(formData, endpoint, tipo) {
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    // Éxito
+                    mostrarMensaje(tipo, '¡Entrevista registrada exitosamente! Te contactaremos pronto.');
+                    
+                    // Obtener el formulario de manera más directa
+                    let formId;
+                    if (tipo === 'tc') {
+                        formId = 'form-tiempo-completo';
+                    } else if (tipo === 'mt') {
+                        formId = 'form-medio-tiempo';
+                    }
+                    
+                    const form = document.getElementById(formId);
+                    if (form) {
+                        form.reset();
+                        
+                        // Resetear select de hora
+                        const horaSelect = document.getElementById(tipo === 'tc' ? 'hora_tc' : 'hora_mt');
+                        if (horaSelect) {
+                            horaSelect.innerHTML = '<option value="">Selecciona una fecha primero</option>';
+                            horaSelect.disabled = true;
+                        }
+                    }
+                    
+                } else {
+                    // Error del servidor
+                    const errorText = await response.text();
+                    mostrarMensaje(tipo, 'Error al registrar la entrevista. Por favor, intenta de nuevo.', true);
+                    console.error('Error del servidor:', errorText);
+                }
+            } catch (error) {
+                // Error de red
+                mostrarMensaje(tipo, 'Error de conexión. Verifica tu internet e intenta de nuevo.', true);
+                console.error('Error de red:', error);
+            }
+        }
+
+        // Configurar eventos de cambio de fecha (CORREGIDA)
+        function configurarFecha(fechaId, horaId, tipo) {
+            const fechaInput = document.getElementById(fechaId);
+            const horaSelect = document.getElementById(horaId);
+
+            fechaInput.addEventListener('change', function() {
+                const fechaSeleccionada = this.value;
+                
+                // Validar que se haya seleccionado una fecha
+                if (!fechaSeleccionada) {
+                    horaSelect.innerHTML = '<option value="">Selecciona una fecha primero</option>';
+                    horaSelect.disabled = true;
+                    return;
+                }
+
+                // Limpiar opciones
+                horaSelect.innerHTML = '';
+                
+                // Usar la nueva función para obtener el día correctamente
+                const dia = obtenerDiaSemana(fechaSeleccionada);
+                const nombreDia = obtenerNombreDia(fechaSeleccionada);
+                
+                console.log(`Fecha seleccionada: ${fechaSeleccionada}, Día: ${nombreDia} (${dia})`);
+                
+                if (dia === 0) { // Domingo
+                    horaSelect.innerHTML = `<option value="">No disponible los domingos</option>`;
+                    horaSelect.disabled = true;
+                } else if (dia === 6) { // Sábado
+                    horaSelect.innerHTML = `<option value="">Horario limitado los sábados</option>`;
+                    // Horarios reducidos para sábado
+                    const horariosSabado = tipo === 'tiempo-completo' ? ['09:00', '11:00'] : ['10:00', '12:00'];
+                    horariosSabado.forEach(hora => {
+                        const option = document.createElement('option');
+                        option.value = hora;
+                        option.textContent = hora;
+                        horaSelect.appendChild(option);
+                    });
+                    horaSelect.disabled = false;
+                } else {
+                    // Lunes a Viernes - horarios completos
+                    horaSelect.innerHTML = '<option value="">Selecciona una hora</option>';
+                    horarios[tipo].forEach(hora => {
+                        const option = document.createElement('option');
+                        option.value = hora;
+                        option.textContent = hora;
+                        horaSelect.appendChild(option);
+                    });
+                    horaSelect.disabled = false;
+                }
+            });
+        }
+
+        // Función para establecer fecha mínima (hoy) corregida
+        function establecerFechaMinima() {
+            const hoy = new Date();
+            // Formatear como YYYY-MM-DD para evitar problemas de zona horaria
+            const año = hoy.getFullYear();
+            const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+            const dia = String(hoy.getDate()).padStart(2, '0');
+            const fechaMinima = `${año}-${mes}-${dia}`;
+            
+            document.getElementById('fecha_tc').min = fechaMinima;
+            document.getElementById('fecha_mt').min = fechaMinima;
+            
+            console.log(`Fecha mínima establecida: ${fechaMinima}`);
+        }
+
+        // Configurar cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar fecha mínima (hoy)
+            establecerFechaMinima();
+
+            // Configurar eventos de cambio de fecha
+            configurarFecha('fecha_tc', 'hora_tc', 'tiempo-completo');
+            configurarFecha('fecha_mt', 'hora_mt', 'medio-tiempo');
+
+            // EVENT LISTENERS PARA ENVÍO AJAX
+            document.getElementById('form-tiempo-completo').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const submitBtn = this.querySelector('button[type="submit"]');
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+                
+                const formData = new FormData(this);
+                
+                try {
+                    await enviarFormulario(formData, '/registrar-entrevista-completo', 'tc');
+                } finally {
+                    submitBtn.classList.remove('loading');
+                    submitBtn.disabled = false;
+                }
+            });
+
+            document.getElementById('form-medio-tiempo').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const submitBtn = this.querySelector('button[type="submit"]');
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+                
+                const formData = new FormData(this);
+                
+                try {
+                    await enviarFormulario(formData, '/registrar-entrevista-medio', 'mt');
+                } finally {
+                    submitBtn.classList.remove('loading');
+                    submitBtn.disabled = false;
+                }
+            });
+
+            // Configurar formulario de contacto
+            document.getElementById('form-contacto').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Mensaje enviado exitosamente. Te contactaremos pronto.');
+                this.reset();
+            });
+        });
+
+        // Navegación suave
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

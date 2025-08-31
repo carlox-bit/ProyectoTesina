@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Entrevistas Pendientes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>Entrevistas Pendientes</h2>
+      <a href="/admin" class="btn btn-secondary">Volver al panel</a>
+    </div>
+
+    <% if (entrevistas.length === 0) { %>
+      <div class="alert alert-info">No hay entrevistas pendientes.</div>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Candidato</th>
+              <th>Puesto</th>
+              <th>Fecha Programada</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% entrevistas.forEach((entrevista) => { %>
+              <tr>
+                <td><%= entrevista.candidato_nombre %></td>
+                <td><%= entrevista.puesto_solicitado %></td>
+                <td><%= entrevista.fecha_entrevista.toLocaleString() %></td>
+                <td>
+                  <a href="/entrevistas/<%= entrevista.id %>/editar" class="btn btn-sm btn-warning">Editar</a>
+
+                  <button type="button" class="btn btn-sm btn-info text-white" data-bs-toggle="modal" data-bs-target="#modalReprogramar_<%= entrevista.id %>">
+                    Reprogramar
+                  </button>
+
+                  <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#modalEliminar_<%= entrevista.id %>">
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+
+              <!-- Modal Reprogramar -->
+              <div class="modal fade" id="modalReprogramar_<%= entrevista.id %>" tabindex="-1" aria-labelledby="reprogramarLabel_<%= entrevista.id %>" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content border-info">
+                    <div class="modal-header bg-info text-white">
+                      <h5 class="modal-title" id="reprogramarLabel_<%= entrevista.id %>">Reprogramar Entrevista</h5>
+                      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form action="/entrevistas/<%= entrevista.id %>/reprogramar" method="POST">
+                      <div class="modal-body">
+                        <label for="nuevaFecha_<%= entrevista.id %>">Nueva fecha y hora:</label>
+                        <input type="datetime-local" name="nueva_fecha" id="nuevaFecha_<%= entrevista.id %>" class="form-control" required>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="submit" class="btn btn-info text-white">Guardar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal Eliminar -->
+              <div class="modal fade" id="modalEliminar_<%= entrevista.id %>" tabindex="-1" aria-labelledby="eliminarLabel_<%= entrevista.id %>" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content border-danger">
+                    <div class="modal-header bg-danger text-white">
+                      <h5 class="modal-title" id="eliminarLabel_<%= entrevista.id %>">Eliminar Entrevista</h5>
+                      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form action="/entrevistas/<%= entrevista.id %>/eliminar" method="POST">
+                      <div class="modal-body">
+                        ¿Estás seguro de eliminar la entrevista para <strong><%= entrevista.candidato_nombre %></strong>?
+                      </div>
+                      <div class="modal-footer">
+                        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

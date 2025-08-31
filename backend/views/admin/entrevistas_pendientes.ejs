@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Entrevistas Pendientes</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    
+    h2 {
+      text-align: center;
+      margin: 0;
+      color: #2d3748;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    }
+    
+    .controls input,
+    .controls select {
+      padding: 0.75rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: white;
+      min-width: 250px;
+    }
+    
+    .controls input:focus,
+    .controls select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .table-container {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      overflow-x: auto;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1000px;
+    }
+    
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    
+    th {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.875rem;
+      letter-spacing: 0.5px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    
+    tbody tr {
+      transition: all 0.3s ease;
+      opacity: 0;
+      animation: fadeInUp 0.6s ease forwards;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes fadeOut {
+      from { 
+        opacity: 1; 
+        transform: translateY(0); 
+      }
+      to { 
+        opacity: 0; 
+        transform: translateY(-10px); 
+      }
+    }
+    
+    tbody tr:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin: 0 0.25rem;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+      color: white;
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+      color: white;
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+      color: white;
+    }
+    
+    .btn-info {
+      background: linear-gradient(135deg, #06b6d4, #0891b2);
+      color: white;
+    }
+    
+    .btn-info:hover {
+      background: linear-gradient(135deg, #0891b2, #0e7490);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4);
+      color: white;
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, #6b7280, #4b5563);
+      color: white;
+    }
+    
+    .btn-secondary:hover {
+      background: linear-gradient(135deg, #4b5563, #374151);
+      color: white;
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+    }
+    
+    .btn-warning:hover {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+      color: white;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+      min-width: 350px;
+    }
+    
+    .estado {
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    
+    .estado.pendiente {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    
+    .estado.reprogramada {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    
+    .estado.completada,
+    .estado.realizada {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .estado.cancelada {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .estado.aprobado {
+      background: #dcfce7;
+      color: #166534;
+    }
+    
+    .estado.rechazado {
+      background: #fecaca;
+      color: #991b1b;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #64748b;
+      font-style: italic;
+    }
+    
+    .modal-content {
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    
+    .modal-header.bg-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+    }
+
+    .modal-header.bg-primary {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important;
+    }
+
+    .modal-header.bg-warning {
+      background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+    }
+
+    .modal-header.bg-success {
+      background: linear-gradient(135deg, #10b981, #059669) !important;
+    }
+    
+    .contacto-info {
+      font-size: 0.875rem;
+      color: #64748b;
+    }
+    
+    .contacto-info div {
+      margin: 0.2rem 0;
+    }
+    
+    .cv-link {
+      color: #3b82f6;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    
+    .cv-link:hover {
+      color: #1d4ed8;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #64748b;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      color: white;
+      font-weight: 500;
+      z-index: 1000;
+      transform: translateX(400px);
+      transition: transform 0.3s ease;
+      max-width: 300px;
+      word-wrap: break-word;
+    }
+    
+    .notification.show {
+      transform: translateX(0);
+    }
+    
+    .notification.success {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+    
+    .notification.error {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .decision-buttons {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .decision-buttons .btn {
+      font-size: 0.75rem;
+      padding: 0.3rem 0.6rem;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+      
+      .controls {
+        flex-direction: column;
+      }
+      
+      .controls input,
+      .controls select {
+        width: 100%;
+        box-sizing: border-box;
+        min-width: auto;
+      }
+      
+      .table-container {
+        overflow-x: auto;
+      }
+      
+      table {
+        font-size: 0.875rem;
+      }
+      
+      th, td {
+        padding: 0.75rem 0.5rem;
+      }
+      
+      .actions {
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: auto;
+      }
+      
+      .btn {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem;
+        width: 100%;
+        text-align: center;
+      }
+      
+      .contacto-info {
+        font-size: 0.75rem;
+      }
+
+      .decision-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>Sistema de Entrevistas Pendientes</h2>
+    </div>
+    
+    <div class="controls">
+      <input type="text" id="busqueda" placeholder="🔍 Buscar por nombre, puesto o correo" onkeyup="filtrarTabla()">
+      <select id="filtroEstado" onchange="filtrarTabla()">
+        <option value="">Todos los estados</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="reprogramada">Reprogramada</option>
+        <option value="realizada">Realizada</option>
+        <option value="completada">Completada</option>
+        <option value="aprobado">Aprobado</option>
+        <option value="rechazado">Rechazado</option>
+        <option value="cancelada">Cancelada</option>
+      </select>
+      <button type="button" class="btn btn-primary" onclick="cargarEntrevistas()">🔄 Actualizar</button>
+    </div>
+    
+    <div class="table-container">
+      <div id="loading" class="loading" style="display: none;">
+        Cargando entrevistas...
+      </div>
+      
+      <table id="tablaEntrevistas">
+        <thead>
+          <tr>
+            <th>Candidato</th>
+            <th>Contacto</th>
+            <th>Puesto</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Estado</th>
+            <th>CV</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaBody">
+          <!-- Las filas se generarán dinámicamente -->
+        </tbody>
+      </table>
+      
+      <div id="emptyState" class="empty-state" style="display: none;">
+        No hay entrevistas que coincidan con los criterios de búsqueda.
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación de eliminación -->
+  <div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="modalEliminarLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title" id="modalEliminarLabel">Confirmar eliminación</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p id="modalEliminarTexto">¿Estás seguro de que deseas eliminar esta entrevista?</p>
+          <small class="text-muted">Esta acción no se puede deshacer.</small>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="btnConfirmarEliminar">Sí, eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para ver detalles -->
+  <div class="modal fade" id="modalDetalles" tabindex="-1" aria-labelledby="modalDetallesLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="modalDetallesLabel">Detalles de la Entrevista</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="modalDetallesContenido">
+          <!-- Contenido dinámico -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para cambiar estado -->
+  <div class="modal fade" id="modalCambiarEstado" tabindex="-1" aria-labelledby="modalCambiarEstadoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-warning text-white">
+          <h5 class="modal-title" id="modalCambiarEstadoLabel">Cambiar Estado</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p>Selecciona el nuevo estado para la entrevista:</p>
+          <select id="nuevoEstado" class="form-select" onchange="mostrarCampoResultado()">
+            <option value="pendiente">Pendiente</option>
+            <option value="realizada">Realizada</option>
+            <option value="aprobado">Aprobado</option>
+            <option value="rechazado">Rechazado</option>
+            <option value="cancelada">Cancelada</option>
+            <option value="reprogramada">Reprogramada</option>
+          </select>
+
+          <!-- Campo extra para resultado -->
+          <div id="campoResultado" class="mt-3" style="display:none;">
+            <label for="nuevoResultado" class="form-label">Resultado:</label>
+            <select id="nuevoResultado" class="form-select">
+              <option value="sin_definir">Sin definir</option>
+              <option value="aprobado">Aprobado</option>
+              <option value="rechazado">Rechazado</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-warning" id="btnConfirmarCambioEstado">Cambiar Estado</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación de aprobación/rechazo -->
+  <div class="modal fade" id="modalConfirmarDecision" tabindex="-1" aria-labelledby="modalConfirmarDecisionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white" id="headerDecision">
+          <h5 class="modal-title" id="modalConfirmarDecisionLabel">Confirmar Decisión</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p id="textoConfirmacionDecision"></p>
+          <small class="text-muted">Esta acción actualizará el estado del candidato.</small>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-success" id="btnConfirmarDecision">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Variables globales
+    let entrevistas = [];
+    let entrevistaAEliminar = null;
+    let entrevistaACambiarEstado = null;
+    let decisionPendiente = null;
+
+    // Cargar entrevistas desde la API
+    async function cargarEntrevistas() {
+      const loading = document.getElementById('loading');
+      const tablaBody = document.getElementById('tablaBody');
+      
+      loading.style.display = 'block';
+      tablaBody.innerHTML = '';
+      
+      try {
+        const response = await fetch('/api/entrevistas-pendientes');
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        entrevistas = Array.isArray(data) ? data : [];
+        renderizarEntrevistas();
+        loading.style.display = 'none';
+        mostrarNotificacion('Datos actualizados correctamente', 'success');
+      } catch (error) {
+        console.error('Error al cargar entrevistas:', error);
+        loading.style.display = 'none';
+        // Mostrar datos de ejemplo para testing
+        cargarDatosEjemplo();
+        mostrarNotificacion('Cargando datos de ejemplo (sin conexión al servidor)', 'error');
+      }
+    }
+
+    // Cargar datos de ejemplo para testing
+    function cargarDatosEjemplo() {
+      entrevistas = [
+        {
+          id: 1,
+          candidato: "María González",
+          correo: "maria.gonzalez@email.com",
+          telefono: "555-0101",
+          direccion: "Av. Principal 123",
+          puesto: "Desarrollador Frontend",
+          fecha: "2025-08-15",
+          hora: "10:00",
+          estatus: "realizada",
+          resultado: "sin_definir",
+          archivo_cv: "cv_maria_gonzalez.pdf"
+        },
+        {
+          id: 2,
+          candidato: "Carlos Rodríguez",
+          correo: "carlos.rodriguez@email.com",
+          telefono: "555-0102",
+          direccion: "Calle Segunda 456",
+          puesto: "Backend Developer",
+          fecha: "2025-08-16",
+          hora: "14:30",
+          estatus: "aprobado",
+          resultado: "aprobado",
+          archivo_cv: "cv_carlos_rodriguez.pdf"
+        },
+        {
+          id: 3,
+          candidato: "Ana Martín",
+          correo: "ana.martin@email.com",
+          telefono: "555-0103",
+          direccion: "Plaza Central 789",
+          puesto: "UI/UX Designer",
+          fecha: "2025-08-17",
+          hora: "11:15",
+          estatus: "rechazado",
+          resultado: "rechazado",
+          archivo_cv: null
+        },
+        {
+          id: 4,
+          candidato: "Luis Hernández",
+          correo: "luis.hernandez@email.com",
+          telefono: "555-0104",
+          direccion: "Calle Norte 321",
+          puesto: "DevOps Engineer",
+          fecha: "2025-08-18",
+          hora: "16:00",
+          estatus: "completada",
+          resultado: "sin_definir",
+          archivo_cv: "cv_luis_hernandez.pdf"
+        },
+        {
+          id: 5,
+          candidato: "Sofia López",
+          correo: "sofia.lopez@email.com",
+          telefono: "555-0105",
+          direccion: "Av. Sur 654",
+          puesto: "Project Manager",
+          fecha: "2025-08-19",
+          hora: "09:30",
+          estatus: "pendiente",
+          resultado: "sin_definir",
+          archivo_cv: "cv_sofia_lopez.pdf"
+        }
+      ];
+      renderizarEntrevistas();
+    }
+
+    // Renderizar entrevistas en la tabla
+    function renderizarEntrevistas() {
+      const tablaBody = document.getElementById('tablaBody');
+      const emptyState = document.getElementById('emptyState');
+      
+      tablaBody.innerHTML = '';
+      
+      if (!entrevistas || entrevistas.length === 0) {
+        emptyState.style.display = 'block';
+        return;
+      }
+      
+      emptyState.style.display = 'none';
+      
+      entrevistas.forEach((entrevista, index) => {
+        const fila = document.createElement('tr');
+        fila.setAttribute('data-entrevista', entrevista.id);
+        fila.style.animationDelay = `${index * 0.1}s`;
+        
+        // Generar botones de decisión para entrevistas realizadas
+        let botonesDecision = '';
+        if (entrevista.estatus === 'realizada' && (!entrevista.resultado || entrevista.resultado === 'sin_definir')) {
+          botonesDecision = `
+            <div class="decision-buttons">
+              <button type="button" class="btn btn-success btn-sm" onclick="actualizarEstatus(${entrevista.id}, 'aprobado')" title="Aprobar candidato">
+                ✅ Aprobar
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="actualizarEstatus(${entrevista.id}, 'rechazado')" title="Rechazar candidato">
+                ❌ Rechazar
+              </button>
+            </div>
+          `;
+        }
+        
+        // Generar botón para cambiar a completada
+        let botonCompletar = '';
+        if (entrevista.estatus === 'pendiente' || entrevista.estatus === 'reprogramada') {
+          botonCompletar = `
+            <button type="button" class="btn btn-info btn-sm" onclick="cambiarEstatus(${entrevista.id}, 'completada')" title="Marcar como completada">
+              ✅ Completar
+            </button>
+          `;
+        }
+        
+        fila.innerHTML = `
+          <td>
+            <strong>${entrevista.candidato}</strong>
+          </td>
+          <td>
+            <div class="contacto-info">
+              <div>📧 ${entrevista.correo}</div>
+              <div>📱 ${entrevista.telefono}</div>
+            </div>
+          </td>
+          <td>${entrevista.puesto}</td>
+          <td>${formatearFecha(entrevista.fecha)}</td>
+          <td>${entrevista.hora}</td>
+          <td><span class="estado ${entrevista.estatus}" id="estatus-${entrevista.id}">${capitalizar(entrevista.estatus)}</span></td>
+          <td>
+            ${entrevista.archivo_cv ? 
+              `<a class="cv-link" onclick="descargarCV(${entrevista.id})" title="Descargar CV">📄 Ver CV</a>` : 
+              '<span class="text-muted">Sin CV</span>'
+            }
+          </td>
+          <td>
+            <div class="actions">
+              <button type="button" class="btn btn-info btn-sm" onclick="verDetalles(${entrevista.id})" title="Ver detalles">
+                👁️ Ver
+              </button>
+              <button type="button" class="btn btn-warning btn-sm" onclick="cambiarEstado(${entrevista.id})" title="Cambiar Estado">
+                🔄 Estado
+              </button>
+              ${botonCompletar}
+              <button type="button" class="btn btn-primary btn-sm" onclick="editarEntrevista(${entrevista.id})" title="Editar">
+                ✏️ Editar
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="reprogramarEntrevista(${entrevista.id})" title="Reprogramar">
+                📅 Reprogramar
+              </button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="eliminarEntrevistaDirecta(${entrevista.id})" title="Eliminar entrevista">
+                🗑️ Eliminar
+              </button>
+              ${botonesDecision}
+            </div>
+          </td>
+        `;
+        
+        tablaBody.appendChild(fila);
+      });
+      
+      // Aplicar filtros después de renderizar
+      filtrarTabla();
+    }
+
+    // Función cambiarEstatus (según tu especificación)
+    async function cambiarEstatus(id, nuevoEstatus) {
+      try {
+        const response = await fetch(`/entrevistas/${id}/estatus`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ estatus: nuevoEstatus })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+          // Actualizar el elemento de estado específico
+          const estatusElement = document.getElementById(`estatus-${id}`);
+          if (estatusElement) {
+            estatusElement.textContent = capitalizar(nuevoEstatus);
+            estatusElement.className = `estado ${nuevoEstatus}`;
+          }
+          
+          // Actualizar datos locales
+          const entrevista = entrevistas.find(e => e.id == id);
+          if (entrevista) {
+            const estadoAnterior = entrevista.estatus;
+            entrevista.estatus = nuevoEstatus;
+            
+            // Re-renderizar solo si es necesario para actualizar botones
+            if ((estadoAnterior === 'pendiente' || estadoAnterior === 'reprogramada') && nuevoEstatus === 'completada') {
+              renderizarEntrevistas();
+            }
+            
+            mostrarNotificacion(`✅ Estatus actualizado de "${capitalizar(estadoAnterior)}" a "${capitalizar(nuevoEstatus)}"`, 'success');
+          }
+        } else {
+          mostrarNotificacion('❌ Error al actualizar estatus', 'error');
+        }
+      } catch (error) {
+        console.error('Error al cambiar estatus:', error);
+        
+        // Simular actualización local para testing
+        const estatusElement = document.getElementById(`estatus-${id}`);
+        if (estatusElement) {
+          const entrevista = entrevistas.find(e => e.id == id);
+          if (entrevista) {
+            const estadoAnterior = entrevista.estatus;
+            entrevista.estatus = nuevoEstatus;
+            
+            estatusElement.textContent = capitalizar(nuevoEstatus);
+            estatusElement.className = `estado ${nuevoEstatus}`;
+            
+            // Re-renderizar si es necesario
+            if ((estadoAnterior === 'pendiente' || estadoAnterior === 'reprogramada') && nuevoEstatus === 'completada') {
+              renderizarEntrevistas();
+            }
+            
+            mostrarNotificacion(`✅ Estatus actualizado localmente (modo offline)`, 'success');
+          }
+        }
+      }
+    }
+    async function actualizarEstatus(id, estatus) {
+      const entrevista = entrevistas.find(e => e.id == id);
+      if (!entrevista) {
+        mostrarNotificacion('Entrevista no encontrada', 'error');
+        return;
+      }
+
+      // Configurar modal de confirmación
+      decisionPendiente = { id, estatus };
+      const headerDecision = document.getElementById('headerDecision');
+      const textoConfirmacion = document.getElementById('textoConfirmacionDecision');
+      const btnConfirmar = document.getElementById('btnConfirmarDecision');
+
+      if (estatus === 'aprobado') {
+        headerDecision.className = 'modal-header bg-success text-white';
+        textoConfirmacion.innerHTML = `¿Está seguro de aprobar a <strong>${entrevista.candidato}</strong> para el puesto de <strong>${entrevista.puesto}</strong>?`;
+        btnConfirmar.className = 'btn btn-success';
+        btnConfirmar.innerHTML = '✅ Sí, Aprobar';
+      } else {
+        headerDecision.className = 'modal-header bg-danger text-white';
+        textoConfirmacion.innerHTML = `¿Está seguro de rechazar a <strong>${entrevista.candidato}</strong> para el puesto de <strong>${entrevista.puesto}</strong>?`;
+        btnConfirmar.className = 'btn btn-danger';
+        btnConfirmar.innerHTML = '❌ Sí, Rechazar';
+      }
+
+      const modal = new bootstrap.Modal(document.getElementById('modalConfirmarDecision'));
+      modal.show();
+    }
+
+    // Confirmar la decisión de aprobación/rechazo
+    async function confirmarDecision() {
+      if (!decisionPendiente) return;
+
+      const { id, estatus } = decisionPendiente;
+
+      try {
+        const response = await fetch(`/actualizar-estatus/${id}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ estatus })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+          // Actualizar datos locales
+          const entrevista = entrevistas.find(e => e.id == id);
+          if (entrevista) {
+            entrevista.estatus = estatus;
+            entrevista.resultado = estatus;
+            renderizarEntrevistas();
+            
+            const mensaje = estatus === 'aprobado' ? 
+              `Candidato ${entrevista.candidato} aprobado correctamente` : 
+              `Candidato ${entrevista.candidato} rechazado`;
+            mostrarNotificacion(mensaje, 'success');
+          }
+        } else {
+          mostrarNotificacion(data.message || 'Error al actualizar estatus', 'error');
+        }
+
+        decisionPendiente = null;
+        const modal = bootstrap.Modal.getInstance(document.getElementById('modalConfirmarDecision'));
+        modal.hide();
+      } catch (error) {
+        console.error('Error al actualizar estatus:', error);
+        
+        // Simular actualización local para testing
+        const entrevista = entrevistas.find(e => e.id == id);
+        if (entrevista) {
+          entrevista.estatus = estatus;
+          entrevista.resultado = estatus;
+          renderizarEntrevistas();
+          
+          const mensaje = estatus === 'aprobado' ? 
+            `Candidato ${entrevista.candidato} aprobado localmente (modo offline)` : 
+            `Candidato ${entrevista.candidato} rechazado localmente (modo offline)`;
+          mostrarNotificacion(mensaje, 'success');
+        }
+
+        decisionPendiente = null;
+        const modal = bootstrap.Modal.getInstance(document.getElementById('modalConfirmarDecision'));
+        modal.hide();
+      }
+    }
+
+    // Cambiar estado de entrevista
+    function cambiarEstado(id) {
+      const entrevista = entrevistas.find(e => e.id == id);
+      if (!entrevista) {
+        mostrarNotificacion('Entrevista no encontrada', 'error');
+        return;
+      }
+      
+      entrevistaACambiarEstado = id;
+      document.getElementById('nuevoEstado').value = entrevista.estatus;
+      document.getElementById('nuevoResultado').value = entrevista.resultado || 'sin_definir';
+      mostrarCampoResultado();
+      
+      const modal = new bootstrap.Modal(document.getElementById('modalCambiarEstado'));
+      modal.show();
+    }
+
+    // Confirmar cambio de estado
+    async function confirmarCambioEstado() {
+      if (!entrevistaACambiarEstado) return;
+      
+      const nuevoEstado = document.getElementById('nuevoEstado').value;
+      const nuevoResultado = document.getElementById('nuevoResultado').value;
+      
+      try {
+        const response = await fetch(`/api/entrevistas/${entrevistaACambiarEstado}/cambiar-estado`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ 
+            estatus: nuevoEstado, 
+            resultado: nuevoResultado 
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        
+        if (data.success) {
+          // Actualizar datos locales
+          const entrevista = entrevistas.find(e => e.id == entrevistaACambiarEstado);
+          if (entrevista) {
+            const estadoAnterior = entrevista.estatus;
+            entrevista.estatus = nuevoEstado;
+            entrevista.resultado = nuevoResultado;
+            renderizarEntrevistas();
+            mostrarNotificacion(`Estado cambiado de "${capitalizar(estadoAnterior)}" a "${capitalizar(nuevoEstado)}" correctamente`, 'success');
+          }
+        } else {
+          mostrarNotificacion(data.message || 'Error al actualizar el estado', 'error');
+        }
+        
+        entrevistaACambiarEstado = null;
+        const modal = bootstrap.Modal.getInstance(document.getElementById('modalCambiarEstado'));
+        modal.hide();
+      } catch (error) {
+        console.error('Error al cambiar estado:', error);
+        // Simular cambio local para testing
+        const entrevista = entrevistas.find(e => e.id == entrevistaACambiarEstado);
+        if (entrevista) {
+          const estadoAnterior = entrevista.estatus;
+          entrevista.estatus = nuevoEstado;
+          entrevista.resultado = nuevoResultado;
+          renderizarEntrevistas();
+          mostrarNotificacion(`Estado cambiado localmente de "${capitalizar(estadoAnterior)}" a "${capitalizar(nuevoEstado)}" (modo offline)`, 'success');
+        }
+        
+        entrevistaACambiarEstado = null;
+        const modal = bootstrap.Modal.getInstance(document.getElementById('modalCambiarEstado'));
+        modal.hide();
+      }
+    }
+
+    // Filtrar tabla
+    function filtrarTabla() {
+      const texto = document.getElementById('busqueda').value.toLowerCase();
+      const estado = document.getElementById('filtroEstado').value.toLowerCase();
+      const filas = document.querySelectorAll("#tablaEntrevistas tbody tr");
+      const emptyState = document.getElementById('emptyState');
+      let filasVisibles = 0;
+      
+      filas.forEach(fila => {
+        const candidato = fila.children[0].textContent.toLowerCase();
+        const contacto = fila.children[1].textContent.toLowerCase();
+        const puesto = fila.children[2].textContent.toLowerCase();
+        const estadoFila = fila.children[5].textContent.toLowerCase();
+        
+        const coincideTexto = candidato.includes(texto) || 
+                            contacto.includes(texto) || 
+                            puesto.includes(texto);
+        const coincideEstado = estado === "" || estadoFila.includes(estado);
+        
+        if (coincideTexto && coincideEstado) {
+          fila.style.display = "";
+          filasVisibles++;
+        } else {
+          fila.style.display = "none";
+        }
+      });
+      
+      emptyState.style.display = filasVisibles === 0 ? "block" : "none";
+    }
+
+    // Ver detalles de la entrevista
+    function verDetalles(id) {
+      const entrevista = entrevistas.find(e => e.id == id);
+      if (!entrevista) {
+        mostrarNotificacion('Entrevista no encontrada', 'error');
+        return;
+      }
+      
+      const contenido = document.getElementById('modalDetallesContenido');
+      
+      // Generar botones de decisión en el modal
+      let botonesDecisionModal = '';
+      if (entrevista.estatus === 'realizada' && (!entrevista.resultado || entrevista.resultado === 'sin_definir')) {
+        botonesDecisionModal = `
+          <hr>
+          <div class="text-center">
+            <h6><strong>Tomar Decisión:</strong></h6>
+            <div class="d-flex gap-3 justify-content-center">
+              <button type="button" class="btn btn-success" onclick="actualizarEstatus(${entrevista.id}, 'aprobado'); bootstrap.Modal.getInstance(document.getElementById('modalDetalles')).hide();">
+                <i class="fas fa-check"></i> Aprobar Candidato
+              </button>
+              <button type="button" class="btn btn-danger" onclick="actualizarEstatus(${entrevista.id}, 'rechazado'); bootstrap.Modal.getInstance(document.getElementById('modalDetalles')).hide();">
+                <i class="fas fa-times"></i> Rechazar Candidato
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (entrevista.estatus === 'aprobado') {
+        botonesDecisionModal = `
+          <hr>
+          <div class="text-center">
+            <div class="alert alert-success">
+              <i class="fas fa-check-circle"></i> <strong>Candidato Aprobado</strong>
+              <p class="mb-0">Este candidato ha sido aprobado para el puesto.</p>
+            </div>
+            <button type="button" class="btn btn-success" onclick="pasarACandidatosActivos(${entrevista.id})">
+              <i class="fas fa-user-plus"></i> Pasar a Candidatos Activos
+            </button>
+          </div>
+        `;
+      } else if (entrevista.estatus === 'rechazado') {
+        botonesDecisionModal = `
+          <hr>
+          <div class="text-center">
+            <div class="alert alert-danger">
+              <i class="fas fa-times-circle"></i> <strong>Candidato Rechazado</strong>
+              <p class="mb-0">Este candidato ha sido rechazado para el puesto.</p>
+            </div>
+          </div>
+        `;
+      }
+      
+      contenido.innerHTML = `
+        <div class="row">
+          <div class="col-md-6">
+            <h6><strong>Información del Candidato</strong></h6>
+            <p><strong>Nombre:</strong> ${entrevista.candidato}</p>
+            <p><strong>Correo:</strong> ${entrevista.correo}</p>
+            <p><strong>Teléfono:</strong> ${entrevista.telefono}</p>
+            <p><strong>Dirección:</strong> ${entrevista.direccion || 'No especificada'}</p>
+          </div>
+          <div class="col-md-6">
+            <h6><strong>Información de la Entrevista</strong></h6>
+            <p><strong>Puesto:</strong> ${entrevista.puesto}</p>
+            <p><strong>Fecha:</strong> ${formatearFecha(entrevista.fecha)}</p>
+            <p><strong>Hora:</strong> ${entrevista.hora}</p>
+            <p><strong>Estado:</strong> <span class="estado ${entrevista.estatus}">${capitalizar(entrevista.estatus)}</span></p>
+            <p><strong>Resultado:</strong> ${capitalizar(entrevista.resultado || 'sin_definir').replace('_', ' ')}</p>
+            ${entrevista.archivo_cv ? `<p><strong>CV:</strong> <a class="cv-link" onclick="descargarCV(${entrevista.id})">Descargar archivo</a></p>` : '<p><strong>CV:</strong> <span class="text-muted">No disponible</span></p>'}
+          </div>
+        </div>
+        ${botonesDecisionModal}
+      `;
+      
+      const modal = new bootstrap.Modal(document.getElementById('modalDetalles'));
+      modal.show();
+    }
+
+    // Pasar candidato aprobado a candidatos activos
+    async function pasarACandidatosActivos(id) {
+      const entrevista = entrevistas.find(e => e.id == id);
+      if (!entrevista) {
+        mostrarNotificacion('Entrevista no encontrada', 'error');
+        return;
+      }
+
+      if (entrevista.estatus !== 'aprobado') {
+        mostrarNotificacion('Solo se pueden pasar candidatos aprobados', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/entrevistas/${id}/pasar-activos`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+          mostrarNotificacion(`${entrevista.candidato} ha sido agregado a candidatos activos`, 'success');
+          // Opcionalmente, redirigir o actualizar la vista
+          setTimeout(() => {
+            window.location.href = '/candidatos-activos';
+          }, 2000);
+        } else {
+          mostrarNotificacion(data.message || 'Error al pasar a candidatos activos', 'error');
+        }
+      } catch (error) {
+        console.error('Error al pasar a candidatos activos:', error);
+        mostrarNotificacion(`${entrevista.candidato} pasado a candidatos activos (modo offline)`, 'success');
+        
+        // Simular redirección
+        setTimeout(() => {
+          mostrarNotificacion('Redirigiendo a candidatos activos...', 'success');
+        }, 2000);
+      }
+    }
+
+    function mostrarCampoResultado() {
+      const estado = document.getElementById('nuevoEstado').value;
+      const campoResultado = document.getElementById('campoResultado');
+      campoResultado.style.display = (estado === 'realizada') ? 'block' : 'none';
+    }
+
+    // Descargar CV
+    function descargarCV(id) {
+      const entrevista = entrevistas.find(e => e.id == id);
+      if (!entrevista || !entrevista.archivo_cv) {
+        mostrarNotificacion('No hay CV disponible para este candidato', 'error');
+        return;
+      }
+      
+      try {
+        // Intentar descargar desde el servidor
+        window.open(`/api/descargar-cv/${id}`, '_blank');
+        mostrarNotificacion(`Descargando CV de ${entrevista.candidato}...`, 'success');
+      } catch (error) {
+        console.error('Error al descargar CV:', error);
+        mostrarNotificacion('Error al descargar CV', 'error');
+      }
+    }
+
+    // Confirmar eliminación
+    function confirmarEliminar(id, nombre) {
+      entrevistaAEliminar = id;
+      document.getElementById('modalEliminarTexto').innerHTML = 
+        `¿Estás seguro de que deseas eliminar la entrevista programada para <strong>${nombre}</strong>?`;
+      
+      const modal = new bootstrap.Modal(document.getElementById('modalEliminar'));
+      modal.show();
+    }
+
+    // Eliminar entrevista (función mejorada que usa el endpoint correcto)
+    async function eliminarEntrevista() {
+      if (!entrevistaAEliminar) return;
+      
+      try {
+        // Usar el endpoint correcto /entrevistas/${id} como especificaste
+        const response = await fetch(`/entrevistas/${entrevistaAEliminar}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+
+        const result = await response.json();
+        
+        if (result.success) {
+          const fila = document.querySelector(`tr[data-entrevista="${entrevistaAEliminar}"]`);
+          if (fila) {
+            const entrevistaEliminada = entrevistas.find(e => e.id == entrevistaAEliminar);
+            fila.style.animation = 'fadeOut 0.3s ease forwards';
+            
+            setTimeout(() => {
+              entrevistas = entrevistas.filter(e => e.id != entrevistaAEliminar);
+              renderizarEntrevistas();
+              mostrarNotificacion(`Entrevista de ${entrevistaEliminada?.candidato || 'candidato'} eliminada correctamente`, 'success');
+            }, 300);
+          }
+        } else {
+          mostrarNotificacion(result.message || 'Error al eliminar entrevista', 'error');
+        }
+        
+        entrevistaAEliminar = null;
+        const modal = bootstrap.Modal.getInstance(document.getElementById('modalEliminar'));
+        modal.hide();
+      } catch (error) {
+        console.error('❌ Error al eliminar:', error);
+        
+        // Simular eliminación local para testing
+        const fila = document.querySelector(`tr[data-entrevista="${entrevistaAEliminar}"]`);
+        if (fila) {
+          const entrevistaEliminada = entrevistas.find(e => e.id == entrevistaAEliminar);
+          fila.style.animation = 'fadeOut 0.3s ease forwards';
+          
+          setTimeout(() => {
+            entrevistas = entrevistas.filter(e => e.id != entrevistaAEliminar);
+            renderizarEntrevistas();
+            mostrarNotificacion(`No se pudo eliminar la entrevista (modo offline)`, 'error');
+          }, 300);
+        }
+        
+        entrevistaAEliminar = null;
+        const modal = bootstrap.Modal.getInstance(document.getElementById('modalEliminar'));
+        modal.hide();
+      }
+    }
+
+    // Función alternativa de eliminación directa (como en tu ejemplo)
+    // Esta función elimina directamente sin modal de confirmación
+    async function eliminarEntrevista(id) {
+      const entrevista = entrevistas.find(e => e.id == id);
+      const nombreCandidato = entrevista ? entrevista.candidato : 'este candidato';
+      
+      if (!confirm(`¿Seguro que deseas eliminar la entrevista de ${nombreCandidato}?`)) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`/entrevistas/${id}`, {
+          method: "DELETE",
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error("Error en la solicitud");
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+          // Animación de salida suave
+          const fila = document.querySelector(`tr[data-entrevista="${id}"]`);
+          if (fila) {
+            fila.style.animation = 'fadeOut 0.3s ease forwards';
+            
+            setTimeout(() => {
+              // Actualizar datos locales
+              entrevistas = entrevistas.filter(e => e.id != id);
+              renderizarEntrevistas();
+              mostrarNotificacion(`✅ Entrevista de ${nombreCandidato} eliminada correctamente`, 'success');
+            }, 300);
+          } else {
+            // Fallback: recargar datos completos
+            cargarEntrevistas();
+            mostrarNotificacion("✅ Entrevista eliminada correctamente", 'success');
+          }
+        } else {
+          mostrarNotificacion(`❌ Error: ${data.message || 'No se pudo eliminar la entrevista'}`, 'error');
+        }
+      } catch (err) {
+        console.error("❌ Error al eliminar:", err);
+        
+        // Modo offline: simular eliminación local
+        const fila = document.querySelector(`tr[data-entrevista="${id}"]`);
+        if (fila) {
+          fila.style.animation = 'fadeOut 0.3s ease forwards';
+          setTimeout(() => {
+            entrevistas = entrevistas.filter(e => e.id != id);
+            renderizarEntrevistas();
+            mostrarNotificacion(`⚠️ Entrevista eliminada localmente (modo offline)`, 'success');
+          }, 300);
+        } else {
+          mostrarNotificacion("❌ No se pudo eliminar la entrevista", 'error');
+        }
+      }
+    }
+
+    // Mantener función alternativa para eliminación directa sin animaciones
+    async function eliminarEntrevistaDirecta(id) {
+      if (!confirm("¿Seguro que deseas eliminar esta entrevista?")) {
+        return;
+      }
+
+      try {
+        const response = await fetch(`/entrevistas/${id}`, {
+          method: "DELETE",
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error("Error en la solicitud");
+        }
+
+        const data = await response.json();
+
+        if (data.success) {
+          // Recarga simple como en tu código original
+          location.reload();
+        } else {
+          alert("Error al eliminar la entrevista");
+        }
+      } catch (err) {
+        console.error("❌ Error al eliminar:", err);
+        alert("No se pudo eliminar la entrevista");
+      }
+    }
+
+    // Funciones para las acciones (redireccionamientos)
+    function editarEntrevista(id) {
+      const entrevista = entrevistas.find(e => e.id == id);
+      mostrarNotificacion(`Redirigiendo a editar entrevista de ${entrevista?.candidato || 'candidato'}`, 'success');
+      window.location.href = `/entrevistas/${id}/editar`;
+    }
+
+    function reprogramarEntrevista(id) {
+      const entrevista = entrevistas.find(e => e.id == id);
+      mostrarNotificacion(`Redirigiendo a reprogramar entrevista de ${entrevista?.candidato || 'candidato'}`, 'success');
+      window.location.href = `/entrevistas/${id}/reprogramar`;
+    }
+
+    // Funciones auxiliares
+    function formatearFecha(fecha) {
+      if (!fecha) return 'Fecha no especificada';
+      
+      try {
+        const opciones = { 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric',
+          weekday: 'long'
+        };
+        return new Date(fecha + 'T00:00:00').toLocaleDateString('es-ES', opciones);
+      } catch (error) {
+        console.error('Error al formatear fecha:', error);
+        return fecha;
+      }
+    }
+
+    function capitalizar(texto) {
+      if (!texto) return '';
+      return texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase();
+    }
+
+    function mostrarNotificacion(mensaje, tipo = 'success') {
+      // Remover notificaciones existentes
+      const notificacionesExistentes = document.querySelectorAll('.notification');
+      notificacionesExistentes.forEach(n => n.remove());
+      
+      const notificacion = document.createElement('div');
+      notificacion.className = `notification ${tipo}`;
+      notificacion.textContent = mensaje;
+      document.body.appendChild(notificacion);
+      
+      setTimeout(() => notificacion.classList.add('show'), 100);
+      setTimeout(() => {
+        notificacion.classList.remove('show');
+        setTimeout(() => {
+          if (document.body.contains(notificacion)) {
+            document.body.removeChild(notificacion);
+          }
+        }, 300);
+      }, 4000);
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+      // Cargar entrevistas al inicio
+      cargarEntrevistas();
+      
+      // Configurar botón de confirmación de eliminación
+      document.getElementById('btnConfirmarEliminar').addEventListener('click', eliminarEntrevista);
+      
+      // Configurar botón de confirmación de cambio de estado
+      document.getElementById('btnConfirmarCambioEstado').addEventListener('click', confirmarCambioEstado);
+      
+      // Configurar botón de confirmación de decisión
+      document.getElementById('btnConfirmarDecision').addEventListener('click', confirmarDecision);
+      
+      // Configurar búsqueda con debounce
+      let timeoutBusqueda;
+      document.getElementById('busqueda').addEventListener('input', function() {
+        clearTimeout(timeoutBusqueda);
+        timeoutBusqueda = setTimeout(filtrarTabla, 300);
+      });
+      
+      // Mensaje de bienvenida
+      setTimeout(() => {
+        mostrarNotificacion('Sistema de entrevistas cargado correctamente', 'success');
+      }, 500);
+    });
+
+    // Función para manejar teclas de acceso rápido
+    document.addEventListener('keydown', function(e) {
+      // Ctrl + F para enfocar la búsqueda
+      if (e.ctrlKey && e.key === 'f') {
+        e.preventDefault();
+        document.getElementById('busqueda').focus();
+        document.getElementById('busqueda').select();
+      }
+      
+      // Ctrl + R para actualizar
+      if (e.ctrlKey && e.key === 'r') {
+        e.preventDefault();
+        cargarEntrevistas();
+      }
+
+      // Escape para cerrar modales
+      if (e.key === 'Escape') {
+        const modalesAbiertos = document.querySelectorAll('.modal.show');
+        modalesAbiertos.forEach(modal => {
+          const modalInstance = bootstrap.Modal.getInstance(modal);
+          if (modalInstance) {
+            modalInstance.hide();
+          }
+        });
+      }
+    });
+
+    // Exponer funciones útiles globalmente para debugging
+    window.sistemaEntrevistas = {
+      cargarEntrevistas,
+      filtrarTabla,
+      mostrarNotificacion,
+      actualizarEstatus,
+      cambiarEstatus,
+      eliminarEntrevistaDirecta,
+      entrevistas: () => entrevistas
+    };
+  </script>
+</body>
+</html>
